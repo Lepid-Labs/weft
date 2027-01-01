@@ -160,7 +160,7 @@ Rules, their default severities, and the `rules` config that overrides them (`er
 | `service-duplicate` | error | `call-service-unknown` | error |
 | `call-offer-missing` | error | `call-flow-missing` | error |
 | `flow-call-unstated` | error | `offer-changed` | warn |
-| `diagram-stale` | warn | | |
+| `diagram-stale` | warn | `diagram-click-unknown` | error |
 
 `artifact-source-unrecorded` is `info` rather than `warn` because `derives-from` is also fair as plain modelling.
 `include-link-missing` and `entry-point-missing` are `warn` so that upgrading fails no build; the second matters

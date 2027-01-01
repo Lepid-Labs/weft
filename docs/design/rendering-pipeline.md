@@ -128,6 +128,21 @@ unless the host passes its own loader through the `mermaid` option, or `false` f
 [check-cdn.mjs](../../packages/embed/scripts/check-cdn.mjs) fails the embed build if a bundle inlines mermaid or
 Markdoc, or loses a pin.
 
+### Links on diagrams
+
+Mermaid's own links are not used: it accepts a `click` line for an arrow and does nothing with it, and it allows one
+link per element. So `splitClicks` takes those lines out before Mermaid sees the source, leaving them empty so that a
+parse error still names the right line, and [diagram-links.ts](../../packages/ui/src/lib/diagram-links.ts) puts every
+link on the finished drawing. A box is found by the ID inside the one Mermaid gave its element, and an arrow by its
+`data-id`. An arrow and its label share a link, and an invisible wide copy of the arrow takes the pointer.
+
+They are plain `<a>` elements, so the page's own link handling resolves and follows them, and the back button works.
+An element with several links opens a popover instead. These links are added after the sanitizer, so `isSafeHref` lets
+only relative and `http(s)` addresses through.
+
+A page with a diagram may use the whole width, while its text keeps its measure. A diagram shrinks to fit down to half
+its natural size, and below that it scrolls in its own box.
+
 ### OpenAPI renderer
 
 OpenAPI documents render through custom Svelte components ([0012](../decisions/0012-openapi-renderer.md)).

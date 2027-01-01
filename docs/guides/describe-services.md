@@ -63,6 +63,9 @@ What a call's `to` can name:
 State a call in the document of the service that makes it. If the caller is `outside`, state it in the document of the
 service that is called.
 
+In weft, a click on a box opens that service's document, and a click on an arrow opens the flows that show the call, or
+the section that states it if there are none.
+
 ## Show request flows
 
 Write a flow as a Mermaid sequence diagram in a document of its own, with an `id` in its front matter. Use the services'

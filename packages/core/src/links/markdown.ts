@@ -6,11 +6,15 @@ import { type DocsRoot, nodeIdFor, rootForPath } from "../config.js";
 import { decodePercent } from "../percent.js";
 import type { RepoMap } from "../repos.js";
 import type { LinkRef, WeftEdge } from "../types.js";
+import { splitClicks } from "./clicks.js";
+import { findDiagrams } from "./diagrams.js";
 import { linkRefAt, resolveBlobUrl } from "./resolve.js";
 
 interface MdLink {
 	label: string;
 	url: string;
+	/** The box or arrow that has the link, when it is a diagram's. */
+	element?: string;
 }
 
 /** What one parse of a Markdown document yields. */
@@ -84,6 +88,13 @@ export function scanMarkdownLinks(
 	if (!sourceRoot) return { edges, blockLinks };
 	const fromNode = nodeIdFor(sourceRoot, relative(sourceRoot.absDir, filePath));
 
+	// A diagram's links count like the text's, and say which box or arrow has them.
+	for (const { source } of findDiagrams(tree)) {
+		for (const { element, href, title } of splitClicks(source).clicks) {
+			if (!href.startsWith("#")) links.push({ label: title ?? "", url: href, element });
+		}
+	}
+
 	for (const link of links) {
 		const external = link.url.startsWith("http://") || link.url.startsWith("https://");
 		// Any URL but a blob URL into a mapped repo is an ordinary external link,
@@ -94,7 +105,7 @@ export function scanMarkdownLinks(
 		if (!to) continue;
 
 		edges.push({
-			from: { node: fromNode },
+			from: { node: fromNode, ...(link.element ? { element: link.element } : {}) },
 			to,
 			type: "references",
 			label: link.label || undefined,

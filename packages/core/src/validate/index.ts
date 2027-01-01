@@ -25,6 +25,7 @@ export {
 	edgeResolutionValidator,
 } from "./rules/edge-resolution.js";
 export {
+	DIAGRAM_CLICK_UNKNOWN_RULE,
 	MARKDOC_INVALID_RULE,
 	SECTION_ID_DUPLICATE,
 	documentValidator,

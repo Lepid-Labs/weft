@@ -7,6 +7,8 @@ export {
 	openApiSchemaAnchor,
 	parseOpenApiSpec,
 } from "./anchors/openapi.js";
+export { splitClicks } from "./links/clicks.js";
+export type { DiagramClick } from "./links/clicks.js";
 export { nodeIdToDocPath } from "./node-path.js";
 export {
 	INCLUDES,

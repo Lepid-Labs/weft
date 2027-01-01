@@ -50,6 +50,19 @@ Markdown is rendered with GitHub-flavoured Markdown plus:
   font from the active style and redraw when the theme changes ([Diagrams](theming.md#diagrams)). Mermaid is loaded
   only by a page that has a diagram. A diagram that fails to parse is replaced by the parse error and its source; the
   rest of the page renders as usual. Without JavaScript, or if mermaid cannot load, the fence shows as a code block.
+- **Links on diagrams** — a flowchart's `click` lines make its boxes and its arrows links, which open in place like
+  links in the text:
+
+  ```text
+  flowchart LR
+    orders["Orders"] pay@-->|"asks for a payment"| payments["Payments"]
+    click payments href "payments.md" "Payments"
+    click pay href "flows/pay.md" "Pay for an order"
+  ```
+
+  An arrow needs an ID, written before it with an `@`. Several `click` lines for one box or arrow open a small menu.
+  `weft check` checks these links like any other, and reports a `click` line that names nothing in the diagram. On
+  GitHub, links on boxes work if they are full URLs, and links on arrows do nothing.
 
 The order of the render chain is described in [Rendering pipeline](../design/rendering-pipeline.md).
 

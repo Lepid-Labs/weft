@@ -143,7 +143,8 @@ export function themeVariables(palette: Palette): ThemeVariables {
 /** One diagram to draw, and where its outcome goes. */
 export interface DiagramBlock {
 	source: string;
-	render(svg: string): void;
+	/** `id` is the one mermaid drew it under, which its elements' ids start with. */
+	render(svg: string, id: string): void;
 	fail(message: string): void;
 }
 
@@ -203,7 +204,7 @@ async function draw(
 		const id = `weft-mermaid-${++sequence}`;
 		try {
 			const { svg } = await mermaid.render(id, block.source);
-			block.render(svg);
+			block.render(svg, id);
 		} catch (error) {
 			block.fail(messageOf(error));
 		}

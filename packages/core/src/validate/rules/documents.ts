@@ -1,3 +1,4 @@
+import { DIAGRAM_CLICK_UNKNOWN } from "../../manifest.js";
 import { MARKDOC_INVALID } from "../../markdoc/check.js";
 import type { Anchor, WeftNode } from "../../types.js";
 import type { Finding, Rule, Validator } from "../types.js";
@@ -5,6 +6,12 @@ import type { Finding, Rule, Validator } from "../types.js";
 export const MARKDOC_INVALID_RULE: Rule = {
 	id: MARKDOC_INVALID,
 	description: "A Markdoc document uses a tag, an attribute or a section ID that is not valid",
+	defaultSeverity: "error",
+};
+
+export const DIAGRAM_CLICK_UNKNOWN_RULE: Rule = {
+	id: DIAGRAM_CLICK_UNKNOWN,
+	description: "A diagram's `click` line names a box or an arrow the diagram does not have",
 	defaultSeverity: "error",
 };
 
@@ -43,7 +50,7 @@ function sharedAnchors(node: WeftNode): Finding[] {
 
 /** Check what each document says on its own. */
 export const documentValidator: Validator = {
-	rules: [MARKDOC_INVALID_RULE, SECTION_ID_DUPLICATE],
+	rules: [MARKDOC_INVALID_RULE, DIAGRAM_CLICK_UNKNOWN_RULE, SECTION_ID_DUPLICATE],
 
 	run({ manifest }) {
 		return manifest.nodes.flatMap((node): Finding[] => [

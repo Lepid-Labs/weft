@@ -92,6 +92,7 @@ describe("defaultRegistry", () => {
 			"include-link-missing",
 			"entry-point-missing",
 			"markdoc-invalid",
+			"diagram-click-unknown",
 			"section-id-duplicate",
 			"service-duplicate",
 			"call-service-unknown",

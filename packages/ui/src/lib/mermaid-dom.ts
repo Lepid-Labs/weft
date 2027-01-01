@@ -4,6 +4,8 @@
  * The decisions — theme mapping, isolation, serialization — live in
  * `mermaid.ts`, which needs no DOM.
  */
+import { splitClicks } from "@lepid-labs/weft-core/browser";
+import { addDiagramLinks } from "./diagram-links.js";
 import {
 	COLOR_TOKENS,
 	type DiagramBlock,
@@ -91,6 +93,20 @@ function errorBlock(message: string, source: string): HTMLElement {
 	return box;
 }
 
+/** The smallest a diagram is drawn, as a share of its natural size: labels of about 8px. */
+const MIN_SCALE = 0.5;
+
+/**
+ * Stop a wide diagram from shrinking until nobody can read it. Mermaid fits one
+ * to the page and keeps its natural width as `max-width`; below the smallest
+ * size it scrolls in its own box instead.
+ */
+function keepReadable(figure: HTMLElement): void {
+	const svg = figure.querySelector("svg");
+	const natural = Number.parseFloat(svg?.style.maxWidth ?? "");
+	if (svg && natural) svg.style.minWidth = `${Math.round(natural * MIN_SCALE)}px`;
+}
+
 /**
  * Draw (or redraw) every diagram under `root`. Resolves `true` when there were
  * any, so the caller knows layout below them has moved.
@@ -104,7 +120,8 @@ export async function renderMermaidIn(root: HTMLElement, load: MermaidLoader): P
 	await document.fonts?.ready;
 
 	const blocks = targets.map((target): DiagramBlock => {
-		const source = sources.get(target) ?? target.textContent ?? "";
+		const written = sources.get(target) ?? target.textContent ?? "";
+		const { source, clicks } = splitClicks(written);
 		// A newer render may have replaced the document meanwhile; drawing into a
 		// detached element is harmless, but there is no point.
 		const replace = (next: HTMLElement) => {
@@ -112,15 +129,17 @@ export async function renderMermaidIn(root: HTMLElement, load: MermaidLoader): P
 		};
 		return {
 			source,
-			render(svg) {
+			render(svg, id) {
 				const figure = document.createElement("div");
 				figure.className = "weft-mermaid";
 				figure.innerHTML = svg;
-				sources.set(figure, source);
+				keepReadable(figure);
+				addDiagramLinks(figure, clicks, id);
+				sources.set(figure, written);
 				replace(figure);
 			},
 			fail(message) {
-				replace(errorBlock(message, source));
+				replace(errorBlock(message, written));
 			},
 		};
 	});

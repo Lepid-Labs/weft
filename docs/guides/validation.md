@@ -67,6 +67,7 @@ check supplied by an external tool — still loads.
 | `include-link-missing` | `warn` | An include edge matches no link standing alone in its document, so nothing expands |
 | `entry-point-missing` | `warn` | The configured `entryPoint` names no document, so the UI opens its default instead |
 | `markdoc-invalid` | `error` | A [Markdoc document](markdoc-documents.md) uses a tag, an attribute or a section ID that is not valid |
+| `diagram-click-unknown` | `error` | A diagram's [`click` line](reading.md) names a box or an arrow the diagram does not have |
 | `section-id-duplicate` | `error` | Two sections of one document answer to the same anchor |
 | `service-duplicate` | `error` | Two documents describe a [service](describe-services.md) with the same ID |
 | `call-service-unknown` | `error` | A call names a service that no document in the graph describes |

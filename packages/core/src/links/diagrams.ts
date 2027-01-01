@@ -1,4 +1,4 @@
-import type { Code } from "mdast";
+import type { Code, Root } from "mdast";
 import { visit } from "unist-util-visit";
 import { parseAsMarkdown } from "../anchors/markdown.js";
 import type { FlowMessage } from "../types.js";
@@ -10,10 +10,11 @@ export interface DiagramSource {
 	line: number;
 }
 
-/** Every Mermaid fence of a document. */
-export function findDiagrams(content: string): DiagramSource[] {
+/** Every Mermaid fence of a document, given as text or already parsed. */
+export function findDiagrams(content: string | Root): DiagramSource[] {
+	const tree = typeof content === "string" ? parseAsMarkdown(content) : content;
 	const diagrams: DiagramSource[] = [];
-	visit(parseAsMarkdown(content), "code", (node: Code) => {
+	visit(tree, "code", (node: Code) => {
 		if (node.lang !== "mermaid") return;
 		diagrams.push({ source: node.value, line: (node.position?.start.line ?? 0) + 1 });
 	});

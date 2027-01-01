@@ -137,6 +137,13 @@ $effect(() => {
 		max-width: 800px;
 		margin: 0 auto;
 	}
+	/* A diagram may use the whole width. The text keeps its measure. */
+	.doc-view:has(:global(:is(.weft-mermaid, pre[data-lang="mermaid"]))) {
+		max-width: none;
+	}
+	.doc-view :global(.markdown-body > :not(.weft-mermaid)) {
+		max-width: 800px;
+	}
 	.loading, .error, .artifact {
 		color: var(--w-text-secondary);
 	}
