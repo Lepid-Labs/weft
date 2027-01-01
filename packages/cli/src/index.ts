@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { cli } from "cleye";
 import { analyzeCommand } from "./commands/analyze.js";
 import { checkCommand } from "./commands/check.js";
+import { diagramsCommand } from "./commands/diagrams.js";
 import { indexCommand } from "./commands/index-cmd.js";
 import { serveCommand } from "./commands/serve.js";
 
@@ -11,7 +12,7 @@ const { version } = createRequire(import.meta.url)("../package.json") as { versi
 const argv = cli({
 	name: "weft",
 	version,
-	commands: [analyzeCommand, checkCommand, indexCommand, serveCommand],
+	commands: [analyzeCommand, checkCommand, diagramsCommand, indexCommand, serveCommand],
 });
 
 // Show help if no command given

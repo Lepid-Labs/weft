@@ -134,3 +134,20 @@ Status: draft
 Check reports a Mermaid diagram that fails to parse, so a broken diagram fails CI rather than a page view.
 
 Set by [decision 0014](../decisions/0014-mermaid-rendering.md).
+
+## RQ-101 Services agree with each other
+
+Status: agreed
+
+When documents describe services, validation reports a call to a service that no document describes, to something the
+service does not offer, or naming a flow that does not exist, and a request flow showing a call that neither side
+states.
+
+Acceptance criteria:
+
+- Services may be described in different repositories of one graph.
+- A finding names the document and the line to correct.
+- Given a git ref, validation warns about each thing other services call whose documentation was edited since, and
+  names the callers.
+
+Set by [decision 0029](../decisions/0029-services-from-documents.md).

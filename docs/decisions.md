@@ -35,3 +35,4 @@ section keeps one line per earlier decision.
 | [0026 Compose documents by expanding include links at render time](decisions/0026-composed-documents-via-includes.md) | Block-level `includes` links expand inside the sanitized render chain. | accepted |
 | [0027 Let hosts contribute render passes rather than fork the renderer](decisions/0027-host-contributed-render-passes.md) | remark and rehype plugins thread through to the embed config, sanitized last. | accepted |
 | [0028 Let a document opt in to Markdoc](decisions/0028-markdoc-documents.md) | `format: markdoc` adds section IDs and typed tags to one document; the rest stay Markdown. | accepted |
+| [0029 Draw services from what their documents state](decisions/0029-services-from-documents.md) | Tags state what a service offers and calls; weft draws and checks the diagrams. Flows stay hand-written. | accepted |

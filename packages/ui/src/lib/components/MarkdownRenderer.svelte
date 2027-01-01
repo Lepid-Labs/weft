@@ -2,11 +2,14 @@
 import { type RenderOptions, renderMarkdown } from "$lib/markdown.js";
 import { renderMermaidIn } from "$lib/mermaid-dom.js";
 import { MERMAID_LOADER_KEY, type MermaidLoader } from "$lib/mermaid.js";
+import type { LinkRef } from "@lepid-labs/weft-core/browser";
 import { getContext } from "svelte";
 
 interface Props extends RenderOptions {
 	content: string;
 	onnavigate: (nodeId: string, anchor?: string) => void;
+	/** The document a link names, or undefined when it leads out of the graph. */
+	resolveLink?: (href: string) => LinkRef | undefined;
 	/**
 	 * Fires once the rendered HTML is in the DOM.
 	 *
@@ -22,12 +25,14 @@ interface Props extends RenderOptions {
 let {
 	content,
 	onnavigate,
+	resolveLink,
 	onrendered,
 	onerror,
 	remarkPlugins,
 	rehypePlugins,
 	extendSchema,
 	includes,
+	services,
 }: Props = $props();
 let htmlContent = $state("");
 let renderError = $state("");
@@ -49,6 +54,7 @@ async function render(md: string) {
 			rehypePlugins,
 			extendSchema,
 			includes,
+			services,
 		});
 		renderError = "";
 	} catch (e) {
@@ -110,11 +116,13 @@ function handleClick(e: MouseEvent) {
 	const href = target.getAttribute("href");
 	if (!href) return;
 
-	// Skip external links
-	if (href.startsWith("http://") || href.startsWith("https://")) return;
-
 	// Skip anchor-only links, including every heading permalink (let browser handle)
 	if (href.startsWith("#")) return;
+
+	// A GitHub link into a repository the graph holds names one of its
+	// documents; any other external link is the browser's.
+	const ref = resolveLink?.(href);
+	if (!ref && /^https?:/.test(href)) return;
 
 	// The catch-all below used to be the only thing stopping a `javascript:`
 	// href, which was an accident of link routing rather than a defence. The
@@ -124,7 +132,7 @@ function handleClick(e: MouseEvent) {
 	e.preventDefault();
 
 	const [path, anchor] = href.split("#");
-	onnavigate(path, anchor ? `#${anchor}` : undefined);
+	onnavigate(ref?.node ?? path, ref ? ref.anchor : anchor ? `#${anchor}` : undefined);
 }
 </script>
 
@@ -293,6 +301,13 @@ function handleClick(e: MouseEvent) {
 		font-size: 12px;
 		color: var(--w-text-secondary);
 		font-style: italic;
+	}
+
+	/* What a service's tags say beside the text: its state, a call's ends, callers. */
+	.markdown-body :global(.weft-fact) {
+		margin: 0 0 1em;
+		font-size: 0.9em;
+		color: var(--w-text-secondary);
 	}
 
 	/*

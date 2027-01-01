@@ -5,6 +5,7 @@ import { duplicateValidator } from "./rules/duplicates.js";
 import { edgeResolutionValidator } from "./rules/edge-resolution.js";
 import { entryPointValidator } from "./rules/entry-point.js";
 import { includeValidator } from "./rules/includes.js";
+import { serviceValidator } from "./rules/services.js";
 import type { Rule, Validator } from "./types.js";
 
 /**
@@ -74,5 +75,6 @@ export function defaultRegistry(): ValidatorRegistry {
 		.register(duplicateValidator)
 		.register(includeValidator)
 		.register(entryPointValidator)
-		.register(documentValidator);
+		.register(documentValidator)
+		.register(serviceValidator);
 }

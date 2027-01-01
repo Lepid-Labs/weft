@@ -43,6 +43,18 @@ The library is handed to core's functions rather than imported by them. The UI l
 swaps that module for a pinned CDN import at build time, since its bundles are single files. If it cannot be loaded,
 the document renders as Markdown with its tags as text.
 
+### Service diagrams
+
+The `service` and `service-map` tags become a Mermaid fence during the transform, with its source written by
+`serviceDiagram` or `serviceMap` in [diagram.ts](../../packages/core/src/services/diagram.ts). From there it is a fence
+like any other ([Mermaid diagrams](#mermaid-diagrams)). The page hands the transform a `ServicePage`: which document
+this is, and the service graph of the manifest it already has. Without one, as in a host that renders a lone file, the
+tags show nothing. `part`, `offer` and `call` become a line under their heading with the state, the other end and the
+flows, as links.
+
+Links in these diagrams are relative paths, as an author would write them. The page resolves a relative link, or a
+GitHub address of a mapped repository, to the document it names and navigates to that.
+
 ### Sanitizer
 
 The allowlist is built from `defaultSchema`, GitHub's own, and widened only where something needs it. It is an

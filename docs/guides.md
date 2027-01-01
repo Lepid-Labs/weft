@@ -5,10 +5,11 @@ installing the CLI and its prerequisites are in the [README](../README.md).
 
 | Guide | Summary |
 |-------|---------|
-| [Run weft from the command line](guides/cli.md) | The `serve`, `index`, `analyze` and `check` commands and their flags. |
+| [Run weft from the command line](guides/cli.md) | The `serve`, `index`, `analyze`, `check` and `diagrams` commands and their flags. |
 | [Configure weft](guides/configuration.md) | Every `weft.config.yaml` option, strict ordering, extra extensions, per-document frontmatter and where the manifest is written. |
 | [Declare links in sidecar files](guides/sidecar-links.md) | Typed, anchor-level links in `.weft` sidecar files, their fields and the conventional edge types. |
 | [Write documents in Markdoc](guides/markdoc-documents.md) | Opt a document in to Markdoc, and name its sections so that links survive a reworded heading. |
+| [Describe services and draw their diagrams](guides/describe-services.md) | State what each service offers and calls, and get a diagram of each, a map of all, and a check that they agree. |
 | [Validate your docs](guides/validation.md) | What `weft check` reports, rule severities, pending references, assertions, and duplicate or diverged copies. |
 | [Index several projects into one graph](guides/multiple-projects.md) | One graph from several docs roots, with namespaced node IDs, cross-project links and a shared document order. |
 | [Combine docs from several repositories](guides/multiple-repositories.md) | Map other repositories to checkouts, link with GitHub blob URLs, and serve a graph without cloning it. |

@@ -95,10 +95,21 @@ export type {
 	Validator,
 } from "./validate/index.js";
 export { isMarkdoc } from "./markdoc/format.js";
+export { serviceDiagram, serviceMap } from "./services/diagram.js";
+export type { HrefFor } from "./services/diagram.js";
+export { serviceGraph } from "./services/graph.js";
+export type { Endpoint, ResolvedCall, Service, ServiceGraph } from "./services/graph.js";
+export { writeSavedDiagrams } from "./services/saved.js";
+export { writeDiagrams } from "./services/write.js";
 export type {
 	Anchor,
 	Assertions,
 	DocumentProblem,
+	FlowMessage,
+	ServiceCall,
+	ServiceFact,
+	ServiceFacts,
+	ServiceState,
 	IncludeContributes,
 	IncludeDefaults,
 	IncludeHeadingShift,

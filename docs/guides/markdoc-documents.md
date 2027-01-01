@@ -1,7 +1,7 @@
 # Write documents in Markdoc
 
 [Markdoc](https://markdoc.dev) is Markdown plus tags that carry data. Use it for a document whose sections need names
-that survive a reworded heading. Every other document can stay plain Markdown.
+that survive a reworded heading, or that [describes a service](describe-services.md). Every other document can stay plain Markdown.
 
 ## Opt in
 

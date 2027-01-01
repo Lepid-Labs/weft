@@ -23,5 +23,38 @@ export function parseMarkdoc(library: MarkdocLibrary, content: string): Node {
 	return library.parse(tokens);
 }
 
-/** The tags a document may use, beyond Markdoc's own. */
-export const MARKDOC_CONFIG: Config = {};
+/** How far along something is: running, built but not in use yet, or only planned. */
+export const SERVICE_STATES = ["running", "built", "planned"];
+
+const state = { type: String, matches: SERVICE_STATES };
+
+/**
+ * The tags a document may use, beyond Markdoc's own. Each states a fact about
+ * the one service the document describes; `facts.ts` reads them.
+ */
+export const MARKDOC_CONFIG: Config = {
+	tags: {
+		service: { attributes: { state } },
+		part: { selfClosing: true },
+		offer: { selfClosing: true, attributes: { part: { type: String } } },
+		call: {
+			selfClosing: true,
+			attributes: {
+				from: { type: String },
+				to: { type: String, required: true },
+				state,
+				flows: { type: Array },
+			},
+		},
+		outside: {
+			selfClosing: true,
+			attributes: {
+				id: { type: String, required: true },
+				name: { type: String, required: true },
+				store: { type: Boolean },
+				state,
+			},
+		},
+		"service-map": { selfClosing: true },
+	},
+};

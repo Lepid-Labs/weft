@@ -82,6 +82,7 @@ weft analyze --list-rules    # rule ids and their default severities
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--json` | `false` | Emit the full result as JSON, including counts and which rules ran |
+| `--since` | — | Also report what was edited since this git ref and is called by [other services](describe-services.md#check-the-calls) |
 | `--list-rules` | `false` | List the registered rules and exit without validating |
 
 `--list-rules` is how you find the ids to put in the [`rules`](validation.md#severities) config block.
@@ -99,6 +100,16 @@ weft check --json        # machine-readable result
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--json` | `false` | Emit the full result as JSON |
+| `--since` | — | Also report what was edited since this git ref and is called by [other services](describe-services.md#check-the-calls) |
 
 Turn a noisy rule down or off per project with the [`rules`](validation.md#severities) config block rather than
 dropping the command from CI. What each rule reports is in [Validate your docs](validation.md).
+
+## weft diagrams
+
+Writes the [diagrams that documents keep](describe-services.md#keep-a-diagram-that-github-shows), and prints the files
+it changed. Commit them like any other edit. Repositories that were fetched rather than checked out are only read.
+
+```sh
+weft diagrams            # current directory
+```

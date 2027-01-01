@@ -129,3 +129,17 @@ Acceptance criteria:
 - Re-import updates sidecar links by element id and reports links to removed elements as broken.
 
 Set by [decision 0013](../decisions/0013-google-slides-rendering.md). Supports UC-003.
+
+## RQ-102 Diagrams of services
+
+Status: agreed
+
+A document that describes a service shows a diagram of its parts, what it calls and what calls it. A document can also
+show a map of every service in the graph. Both are drawn from what the services' documents state.
+
+Acceptance criteria:
+
+- What is built but not in use, and what is planned, look different from what is running.
+- A copy can be saved in a document, for readers on GitHub, and validation warns when it is out of date.
+
+Set by [decision 0029](../decisions/0029-services-from-documents.md).

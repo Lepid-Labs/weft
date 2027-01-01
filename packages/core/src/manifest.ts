@@ -18,12 +18,15 @@ import { computeInputsHash } from "./freshness.js";
 import { type Frontmatter, parseFrontmatter } from "./frontmatter.js";
 import { lastCommitDates } from "./git.js";
 import { INCLUDES, applyIncludeDefaults } from "./includes.js";
+import { findDiagrams, flowMessages } from "./links/diagrams.js";
 import { scanMarkdownLinks } from "./links/markdown.js";
 import { extractSidecarLinks } from "./links/sidecar.js";
-import { checkMarkdoc } from "./markdoc/check.js";
+import { readMarkdoc } from "./markdoc/check.js";
 import { isMarkdoc } from "./markdoc/format.js";
 import { resolvePublishedLinks } from "./published-links.js";
 import { resolveRepos } from "./repos.js";
+import { keepServiceMessages, serviceEdges } from "./services/edges.js";
+import { findSavedDiagrams } from "./services/saved.js";
 import type {
 	Manifest,
 	ManifestBuild,
@@ -116,7 +119,21 @@ export async function buildRootGraph(
 			docType === "markdown" ? scanMarkdownLinks(body, absPath, roots, repoMap) : undefined;
 		if (links) edges.push(...links.edges);
 
-		const problems = markdoc ? checkMarkdoc(raw) : [];
+		const declaredId = typeof frontmatter.id === "string" ? frontmatter.id : undefined;
+		const { service, problems } = markdoc
+			? readMarkdoc(raw, declaredId)
+			: { service: undefined, problems: [] };
+
+		// Lines are counted in `body`, which lacks the front matter of a plain document.
+		const skipped = countLines(raw) - countLines(body);
+		const diagrams = docType === "markdown" ? findDiagrams(body) : [];
+		const messages = diagrams.flatMap(({ source, line }) =>
+			flowMessages({ source, line: line + skipped })
+		);
+
+		const saved = raw.includes("weft:service-")
+			? findSavedDiagrams(body).map((found) => ({ ...found, line: found.line + skipped }))
+			: [];
 
 		nodes.push({
 			id: nodeIdFor(root, relative(docsDir, absPath)),
@@ -135,6 +152,10 @@ export async function buildRootGraph(
 			...(frontmatter.ogImage ? { ogImage: frontmatter.ogImage } : {}),
 			...(links?.blockLinks.length ? { blockLinks: links.blockLinks } : {}),
 			...(problems.length ? { problems } : {}),
+			...(declaredId ? { declaredId } : {}),
+			...(service ? { service } : {}),
+			...(saved.length ? { savedDiagrams: saved } : {}),
+			...(messages.length ? { flowMessages: messages } : {}),
 		});
 	}
 
@@ -263,10 +284,10 @@ export function mergeGraphs(
 	// link resolves to. Include defaults are stamped last, over the full edge
 	// set, so a contributed include edge resolves the same way a sidecar's does.
 	const edges: WeftEdge[] = applyIncludeDefaults(
-		resolvePublishedLinks(merged.nodes, merged.edges),
+		[...resolvePublishedLinks(merged.nodes, merged.edges), ...serviceEdges(merged.nodes)],
 		config.includes
 	);
-	let nodes: WeftNode[] = keepBlockLinksOfIncluders(merged.nodes, edges);
+	let nodes: WeftNode[] = keepServiceMessages(keepBlockLinksOfIncluders(merged.nodes, edges));
 
 	nodes.sort((a, b) => a.id.localeCompare(b.id));
 

@@ -40,7 +40,8 @@ export async function validateManifest(
 	manifest: Manifest,
 	config: WeftConfig,
 	registry: ValidatorRegistry = defaultRegistry(),
-	precomputedHistory?: GraphHistory
+	precomputedHistory?: GraphHistory,
+	compared: Pick<ValidationContext, "before" | "after"> = { before: new Map(), after: new Map() }
 ): Promise<ValidationResult> {
 	const nodes = new Map<string, WeftNode>(manifest.nodes.map((node) => [node.id, node]));
 	const enabled = new Map<string, Severity>();
@@ -70,6 +71,7 @@ export async function validateManifest(
 		config,
 		nodes,
 		history,
+		...compared,
 		isEnabled: (ruleId) => enabled.has(ruleId),
 	};
 

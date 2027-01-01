@@ -11,7 +11,7 @@ import {
 import { loadConfig } from "../../config.js";
 import { extractSection } from "../../includes.js";
 import { WeftService } from "../../service.js";
-import { checkMarkdoc } from "../check.js";
+import { readMarkdoc } from "../check.js";
 import { isMarkdoc } from "../format.js";
 import { type HastContent, markdocToHast } from "../hast.js";
 
@@ -79,17 +79,17 @@ describe("extractSection of a Markdoc document", () => {
 	});
 });
 
-describe("checkMarkdoc", () => {
+describe("readMarkdoc", () => {
 	it("accepts a correct document", () => {
 		expect(
-			checkMarkdoc(
+			readMarkdoc(
 				doc("# A {% #a %}\n\n<b>x</b>\n\n```js\na {% nope %} {{ b }}\n```\n\n| a |\n|---|\n| 1 |\n")
-			)
+			).problems
 		).toEqual([]);
 	});
 
 	it("reports an unknown tag, an unclosed tag and a bad ID with their lines", () => {
-		const problems = checkMarkdoc(doc("# A {% #Bad %}\n\n{% nope /%}\n\n{% if true %}\nx\n"));
+		const { problems } = readMarkdoc(doc("# A {% #Bad %}\n\n{% nope /%}\n\n{% if true %}\nx\n"));
 		expect(problems.map((p) => p.line).sort()).toEqual([4, 6, 8]);
 		expect(problems.map((p) => p.message).join("\n")).toMatch(/nope[\s\S]*if[\s\S]*"Bad"/);
 	});

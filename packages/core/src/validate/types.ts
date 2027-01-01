@@ -70,6 +70,13 @@ export interface ValidationContext {
 	 * without the history-based checks pays for no subprocess.
 	 */
 	history: GraphHistory;
+	/**
+	 * Service documents as they were at the ref a run compares against, by node
+	 * id. Empty when the run names none.
+	 */
+	before: ReadonlyMap<string, string>;
+	/** Service documents as they are now, for the same nodes. */
+	after: ReadonlyMap<string, string>;
 	/** False when the rule is configured "off". Lets an expensive validator skip work it would only throw away. */
 	isEnabled(ruleId: string): boolean;
 }

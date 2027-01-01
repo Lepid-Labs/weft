@@ -93,6 +93,13 @@ describe("defaultRegistry", () => {
 			"entry-point-missing",
 			"markdoc-invalid",
 			"section-id-duplicate",
+			"service-duplicate",
+			"call-service-unknown",
+			"call-offer-missing",
+			"call-flow-missing",
+			"flow-call-unstated",
+			"offer-changed",
+			"diagram-stale",
 		]);
 	});
 

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { ServiceFacts, WeftNode } from "@lepid-labs/weft-core";
 import { extractAnchors } from "@lepid-labs/weft-core";
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "./markdown.js";
@@ -572,5 +573,71 @@ describe("a Markdoc document", () => {
 		);
 		expect(html).toContain('id="words"');
 		expect(html).not.toContain('id="y"');
+	});
+});
+
+describe("a Markdoc document that describes a service", () => {
+	const doc = (id: string, body: string) => `---\nid: ${id}\nformat: markdoc\n---\n${body}`;
+	const ORDERS = doc(
+		"orders",
+		'# Orders\n\n{% service state="built" %}\nKeeps orders.\n{% /service %}\n\n## Ask {% #ask %}\n{% call to="payments/charge" state="planned" /%}\n\nOnce.\n'
+	);
+	const PAYMENTS = doc(
+		"payments",
+		"# Payments\n\n{% service /%}\n\n## Charge {% #charge %}\n{% offer /%}\n"
+	);
+	const node = (id: string, service: ServiceFacts): WeftNode => ({
+		id,
+		type: "markdown",
+		title: service.name,
+		anchors: [],
+		service,
+	});
+	const empty = { parts: [], offers: [], calls: [], outside: [], state: "running" as const };
+	const nodes = [
+		node("orders/docs/a.md", {
+			...empty,
+			id: "orders",
+			name: "Orders",
+			state: "built",
+			calls: [
+				{ id: "ask", name: "Ask", line: 9, to: "payments/charge", state: "planned", flows: [] },
+			],
+		}),
+		node("payments/b.md", {
+			...empty,
+			id: "payments",
+			name: "Payments",
+			offers: [{ id: "charge", name: "Charge", line: 7 }],
+		}),
+	];
+
+	it("says who it calls, and draws its diagram", async () => {
+		const html = await renderMarkdown(ORDERS, { services: { nodeId: "orders/docs/a.md", nodes } });
+		expect(html).toContain('<p class="weft-fact">Built, not in use yet</p><p>Keeps orders.</p>');
+		expect(html).toContain('<a href="../../payments/b.md#charge">Payments: Charge</a> · Planned');
+		expect(html).toContain('<pre data-lang="mermaid"><code class="language-mermaid">%%{init');
+		expect(html).toContain("Once.");
+	});
+
+	it("names the callers of an offer", async () => {
+		const html = await renderMarkdown(PAYMENTS, { services: { nodeId: "payments/b.md", nodes } });
+		expect(html).toContain('Called by <a href="../orders/docs/a.md#ask">Orders: Ask</a>');
+	});
+
+	it("keeps its text when nothing is known about the graph", async () => {
+		const html = await renderMarkdown(ORDERS);
+		expect(html).toContain("<p>Keeps orders.</p>");
+		expect(html).not.toContain("weft-fact");
+		expect(html).not.toContain("{%");
+	});
+});
+
+describe("front matter", () => {
+	it("stays off the page", async () => {
+		const html = await renderMarkdown("---\ntitle: Orders\nid: orders\n---\n# Orders\n");
+		expect(html).toContain("Orders<a");
+		expect(html).not.toContain("title:");
+		expect(html).not.toContain("<hr");
 	});
 });
