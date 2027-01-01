@@ -18,7 +18,7 @@ export interface IncludeOptions {
 /** IncludeOptions plus the pipeline hook `renderMarkdown` threads in. */
 export interface IncludeContext extends IncludeOptions {
 	/** Render markdown through the same untrusted stage this tree came from. */
-	renderFragment(markdown: string): Promise<Root>;
+	renderFragment(markdown: string, nodeId: string): Promise<Root>;
 }
 
 /**
@@ -91,7 +91,7 @@ export async function expandIncludes(
 			continue;
 		}
 
-		const fragment = await context.renderFragment(section.text);
+		const fragment = await context.renderFragment(section.text, target);
 		await expandIncludes(fragment, { ...context, nodeId: target }, [...visited, target]);
 
 		if (candidate.edge.headingShift !== "none" && section.baseLevel !== undefined) {

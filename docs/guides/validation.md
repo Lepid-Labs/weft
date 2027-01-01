@@ -68,6 +68,13 @@ check supplied by an external tool — still loads.
 | `entry-point-missing` | `warn` | The configured `entryPoint` names no document, so the UI opens its default instead |
 | `markdoc-invalid` | `error` | A [Markdoc document](markdoc-documents.md) uses a tag, an attribute or a section ID that is not valid |
 | `section-id-duplicate` | `error` | Two sections of one document answer to the same anchor |
+| `service-duplicate` | `error` | Two documents describe a [service](describe-services.md) with the same ID |
+| `call-service-unknown` | `error` | A call names a service that no document in the graph describes |
+| `call-offer-missing` | `error` | A call names something its target service does not offer |
+| `call-flow-missing` | `error` | A call names a flow that no document has as its `id` |
+| `flow-call-unstated` | `error` | A sequence diagram shows a call between two services that neither's document states |
+| `offer-changed` | `warn` | With `--since`: the text about something other services call was edited |
+| `diagram-stale` | `warn` | A generated diagram saved in a document is not what weft would draw now |
 | `validator-error` | `error` | A rule threw while running |
 
 The artifact rules are explained in [Staleness](generated-artifacts.md#staleness), and the include rules in

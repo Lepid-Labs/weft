@@ -132,24 +132,7 @@ export function includeMatcher(
 	);
 	if (!includes.length) return undefined;
 
-	// Keyed decoded: a renderer re-encodes what it does not consider URL-safe,
-	// so the same link can reach this as `café.md` or `caf%C3%A9.md`.
-	const resolved = new Map<string, LinkRef>();
-	for (const edge of edges) {
-		if (edge.from.node === nodeId && edge.resolvedFrom) {
-			resolved.set(decodePercent(edge.resolvedFrom), edge.to);
-		}
-	}
-
-	const targetOf = (href: string): LinkRef | undefined => {
-		if (SCHEME.test(href)) return resolved.get(decodePercent(href));
-
-		const [path, fragment] = href.split("#");
-		if (!path) return undefined;
-		const node = resolveHref(nodeId, decodePercent(path));
-		if (!node) return undefined;
-		return fragment ? { node, anchor: `#${decodePercent(fragment)}` } : { node };
-	};
+	const targetOf = linkResolver(nodeId, edges);
 
 	return (href) => {
 		const target = targetOf(href);
@@ -161,6 +144,37 @@ export function includeMatcher(
 				(edge.to.node === target.node || edge.resolvedFrom === target.node) &&
 				(edge.to.anchor ?? "") === (target.anchor ?? "")
 		);
+	};
+}
+
+/**
+ * Find the document a link in `nodeId` names, as indexing did. Undefined for a
+ * link that leaves the graph.
+ *
+ * Relative links are resolved against the node id; any other is looked up
+ * through the edge made from it, as {@link includeMatcher} explains.
+ */
+export function linkResolver(
+	nodeId: string,
+	edges: WeftEdge[]
+): (href: string) => LinkRef | undefined {
+	// Keyed decoded: a renderer re-encodes what it does not consider URL-safe,
+	// so the same link can reach this as `café.md` or `caf%C3%A9.md`.
+	const resolved = new Map<string, LinkRef>();
+	for (const edge of edges) {
+		if (edge.from.node === nodeId && edge.resolvedFrom) {
+			resolved.set(decodePercent(edge.resolvedFrom), edge.to);
+		}
+	}
+
+	return (href) => {
+		if (SCHEME.test(href)) return resolved.get(decodePercent(href));
+
+		const [path, fragment] = href.split("#");
+		if (!path) return undefined;
+		const node = resolveHref(nodeId, decodePercent(path));
+		if (!node) return undefined;
+		return fragment ? { node, anchor: `#${decodePercent(fragment)}` } : { node };
 	};
 }
 
@@ -183,4 +197,15 @@ export function resolveHref(nodeId: string, href: string): string | undefined {
 		base.push(segment);
 	}
 	return base.join("/") || undefined;
+}
+
+/** The relative link from one document to another, as it would be written in the first. */
+export function relativeHref(fromId: string, toId: string, anchor = ""): string {
+	const from = fromId.split("/").slice(0, -1);
+	const to = toId.split("/");
+	let shared = 0;
+	while (shared < from.length && shared < to.length - 1 && from[shared] === to[shared]) shared++;
+
+	const path = [...from.slice(shared).map(() => ".."), ...to.slice(shared).map(encodeURIComponent)];
+	return `${path.join("/")}${anchor}`;
 }

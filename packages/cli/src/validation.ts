@@ -14,10 +14,11 @@ const SEVERITY_ORDER = ["error", "warn", "info"] as const;
 /** Build the graph for a project and run every registered check over it. */
 export async function runValidation(
 	rootDir: string,
-	registry: ValidatorRegistry = defaultRegistry()
+	registry: ValidatorRegistry = defaultRegistry(),
+	options: { since?: string } = {}
 ): Promise<ValidationResult> {
 	const config = await loadConfig(rootDir);
-	return new WeftService(config).validate(registry);
+	return new WeftService(config).validate(registry, options);
 }
 
 /** Render what a diagnostic concerns as a single location string. */

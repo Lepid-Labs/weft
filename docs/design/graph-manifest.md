@@ -60,6 +60,20 @@ counts the way `wc -l` and editors agree: a trailing newline ends the last line 
 Deliberately absent: modification time, and file size, which no check needs and which would be ambiguous next to a
 hash that normalizes line endings.
 
+### Services
+
+A Markdoc document with a `service` tag ([0029](../decisions/0029-services-from-documents.md)) puts what it states on
+its node as `service`: ID, name, state, parts, offers, calls and what is outside. Names are not resolved there, since
+the other ends are in other projects. `serviceGraph` resolves them over all nodes, in Node for checks and edges and in
+the browser for diagrams.
+
+After the projects are merged, `serviceEdges` adds the calls as edges, so that a document's linked items show them:
+`calls` from the section that states a call to the section it calls, and `shown-in` from there to each flow. They are
+derived on every build. A call that does not resolve gives no edge, because its own rule reports it.
+
+Nodes also carry `declaredId` (the front matter `id`, which calls name flows by), `flowMessages` and `savedDiagrams`,
+which the checks need.
+
 ### Navigation filtering
 
 `docOrderStrict` is a nav filter, not a graph filter. It marks unlisted nodes `hiddenFromNav` and the doc tree skips

@@ -77,6 +77,7 @@ function handleNavigate(id: string, hash?: string) {
 					nodeType={currentNode.type}
 					{anchor}
 					edges={manifest.edges}
+					nodes={manifest.nodes}
 					onnavigate={handleNavigate}
 					{remarkPlugins}
 					{rehypePlugins}

@@ -12,9 +12,9 @@ analysis and static export (RQ-044 to RQ-046, RQ-095 to RQ-097); the rest is uns
 | [Constraints](requirements/constraints.md) | Repository-native, standard links, a derived graph, static config, no timestamps, and what the first release leaves out. | RQ-001 to RQ-009 | 9 agreed |
 | [Graph](requirements/graph.md) | What one docs root indexes, how links and anchors become typed edges, and what the manifest records. | RQ-010 to RQ-023, RQ-100 | 15 agreed |
 | [Graph sources](requirements/graph-sources.md) | Several projects and repositories, serving without a checkout, external builds, generated artifacts, and code. | RQ-024 to RQ-032 | 8 agreed, 1 draft |
-| [Validation](requirements/validation.md) | Reporting and gating on broken links, assertions, stale artifacts, copies and includes; planned staleness and coverage. | RQ-033 to RQ-047 | 11 agreed, 4 draft |
+| [Validation](requirements/validation.md) | Reporting and gating on broken links, assertions, stale artifacts, copies, includes and calls between services; planned staleness and coverage. | RQ-033 to RQ-047, RQ-101 | 12 agreed, 4 draft |
 | [Browser UI](requirements/browser-ui.md) | Layout, navigation, linked items, search and styling; planned presenting and reviewing modes. | RQ-048 to RQ-060 | 8 agreed, 5 draft |
-| [Rendering](requirements/rendering.md) | Markdown, Mermaid, OpenAPI, sanitizing, contributed passes and composed documents; planned code and slide views. | RQ-061 to RQ-072 | 7 agreed, 5 draft |
+| [Rendering](requirements/rendering.md) | Markdown, Mermaid, OpenAPI, sanitizing, contributed passes, composed documents and service diagrams; planned code and slide views. | RQ-061 to RQ-072, RQ-102 | 8 agreed, 5 draft |
 | [Embedding](requirements/embedding.md) | The three mounts, the React component, container scoping, the theming contract and the published bundle. | RQ-073 to RQ-081 | 8 agreed, 1 draft |
 | [CLI](requirements/cli.md) | Serving, the startup self-check, indexing, and running from a published install. | RQ-082 to RQ-087 | 6 agreed |
 | [Authoring](requirements/authoring.md) | Link authoring, annotations, the decision log and document templates. | RQ-088 to RQ-092 | 5 draft |

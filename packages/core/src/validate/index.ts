@@ -29,6 +29,16 @@ export {
 	SECTION_ID_DUPLICATE,
 	documentValidator,
 } from "./rules/documents.js";
+export {
+	CALL_FLOW_MISSING,
+	CALL_OFFER_MISSING,
+	CALL_SERVICE_UNKNOWN,
+	FLOW_CALL_UNSTATED,
+	OFFER_CHANGED,
+	DIAGRAM_STALE,
+	SERVICE_DUPLICATE,
+	serviceValidator,
+} from "./rules/services.js";
 export { registryWantsHistory, validateManifest } from "./run.js";
 export type {
 	Diagnostic,

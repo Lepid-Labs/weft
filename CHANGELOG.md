@@ -12,6 +12,18 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and ver
   sections (`## Refunds {% #refunds %}`) so that links survive a reworded heading. `weft check` reports invalid tags
   (`markdoc-invalid`), an ID used twice (`section-id-duplicate`) and links that could use an ID
   (`edge-anchor-by-words`).
+- A Markdoc document can describe a service: its parts, what it offers and what it calls. Weft draws a diagram of each
+  service and a map of them all, and `weft check` reports calls and request flows that do not agree across documents
+  and repositories.
+- `weft diagrams` writes those diagrams into documents for readers on GitHub, and `diagram-stale` reports old ones.
+- `weft check --since <ref>` and `weft analyze --since <ref>` name the services that call something whose documentation
+  was edited.
+
+### Fixed
+
+- Front matter of a Markdown document no longer shows on its page.
+- A relative link from a document in a subdirectory, and a GitHub link into a mapped repository, now open the document
+  in place. `onNavigate` in the embed receives its node id, as documented.
 
 ## [0.4.0] - 2026-10-09
 

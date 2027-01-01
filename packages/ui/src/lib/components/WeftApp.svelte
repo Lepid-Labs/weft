@@ -161,6 +161,7 @@ function handleKeydown(e: KeyboardEvent) {
 							nodeType={currentNode.type}
 							{anchor}
 							edges={manifest.edges}
+							nodes={manifest.nodes}
 							onnavigate={handleNavigate}
 							{remarkPlugins}
 							{rehypePlugins}

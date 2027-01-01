@@ -13,13 +13,20 @@ export {
 	INCLUDE_DEFAULTS,
 	extractSection,
 	includeMatcher,
+	linkResolver,
+	relativeHref,
 	resolveHref,
 } from "./includes.js";
 export type { SectionRange } from "./includes.js";
 export { blankFrontmatter, isMarkdoc } from "./markdoc/format.js";
 export { markdocToHast } from "./markdoc/hast.js";
+export type { ServicePage } from "./markdoc/hast.js";
+export { serviceGraph } from "./services/graph.js";
+export type { ServiceGraph } from "./services/graph.js";
 export type { MarkdocLibrary } from "./markdoc/parse.js";
 export type {
+	ServiceFacts,
+	ServiceState,
 	Anchor,
 	Assertions,
 	IncludeContributes,

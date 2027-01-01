@@ -1,4 +1,12 @@
-import { blankFrontmatter, isMarkdoc, markdocToHast } from "@lepid-labs/weft-core/browser";
+import {
+	type ServicePage,
+	type WeftNode,
+	blankFrontmatter,
+	isMarkdoc,
+	markdocToHast,
+	relativeHref,
+	serviceGraph,
+} from "@lepid-labs/weft-core/browser";
 import type { Root } from "hast";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
@@ -137,6 +145,7 @@ export function buildSchema(): SanitizeSchema {
 	allowClass("pre", "hljs");
 	// This renderer's own affordances.
 	allowClass("a", "heading-anchor");
+	allowClass("p", "weft-fact");
 	allowClass("div", "table-wrap");
 	// Include expansion's attribution frame and degradation notices.
 	allowClass("aside", "weft-include");
@@ -241,6 +250,12 @@ export interface RenderOptions {
 	 */
 	extendSchema?: (schema: SanitizeSchema) => SanitizeSchema;
 	/**
+	 * The graph's documents, and which of them this is, for a Markdoc document
+	 * that describes a service: with them its tags show who calls whom, and the
+	 * diagrams drawn from that. Unset, only the text around the tags shows.
+	 */
+	services?: { nodeId: string; nodes: WeftNode[] };
+	/**
 	 * Expand the document's `includes` edges inline. Unset, an include link
 	 * renders as the ordinary link it also is — an embed host that supplies no
 	 * edges loses nothing but the expansion.
@@ -254,11 +269,31 @@ export interface RenderOptions {
  * The library arrives with the first document that needs it, so a site without
  * Markdoc never downloads it. Undefined when it cannot be loaded.
  */
-async function markdocTree(source: string, options: RenderOptions): Promise<Root | undefined> {
+async function markdocTree(
+	source: string,
+	options: RenderOptions,
+	nodeId: string | undefined
+): Promise<Root | undefined> {
 	const library = await loadMarkdoc().catch(() => undefined);
 	if (!library) return undefined;
 	const contributed = unified().use(options.rehypePlugins ?? []);
-	return (await contributed.run(markdocToHast(library, source) as Root, new VFile(source))) as Root;
+	return (await contributed.run(
+		markdocToHast(library, source, servicePage(options.services, nodeId)) as Root,
+		new VFile(source)
+	)) as Root;
+}
+
+/** Links are written relative to the document on the page, which an included one is not. */
+function servicePage(
+	services: RenderOptions["services"],
+	nodeId = services?.nodeId
+): ServicePage | undefined {
+	if (!services || !nodeId) return undefined;
+	return {
+		graph: serviceGraph(services.nodes),
+		nodeId,
+		hrefFor: (to, anchor) => relativeHref(services.nodeId, to, anchor),
+	};
 }
 
 /**
@@ -296,13 +331,13 @@ export async function renderMarkdown(
 	);
 
 	// Stage 1 — everything a host can reach. Its output is untrusted.
-	const untrustedTree = async (text: string): Promise<Root> => {
-		const markdoc = isMarkdoc(text);
-		const tree = markdoc ? await markdocTree(text, options) : undefined;
+	const untrustedTree = async (text: string, nodeId?: string): Promise<Root> => {
+		const tree = isMarkdoc(text) ? await markdocTree(text, options, nodeId) : undefined;
 		if (tree) return tree;
-		// Without the library the document still reads, with its tags as text —
-		// what GitHub shows too.
-		const source = markdoc ? blankFrontmatter(text) : text;
+		// Without the library a Markdoc document still reads, with its tags as
+		// text — what GitHub shows too. Front matter is data about the document:
+		// left in, its closing `---` makes a heading of it.
+		const source = blankFrontmatter(text);
 
 		const contributed = unified()
 			.use(remarkParse)

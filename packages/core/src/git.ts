@@ -170,3 +170,32 @@ export async function fileHistory(dir: string, depth: HistoryDepth = "full"): Pr
 export async function lastCommitDates(dir: string): Promise<Map<string, string>> {
 	return (await fileHistory(dir, "dates")).dates;
 }
+
+/**
+ * A file as it was where this checkout's history left `ref`, or undefined when
+ * it did not exist then. `undefined` instead of a reader when git cannot answer
+ * for the directory or does not know the ref.
+ *
+ * The merge base rather than the ref itself, so that what others changed on the
+ * ref since is not taken for a change made here.
+ */
+export async function contentSince(
+	dir: string,
+	ref: string
+): Promise<((path: string) => Promise<string | undefined>) | undefined> {
+	const git = async (...args: string[]) =>
+		(await run("git", ["-C", dir, ...args], { maxBuffer: MAX_OUTPUT_BYTES, windowsHide: true }))
+			.stdout;
+
+	let base: string;
+	try {
+		// Resolved first, so a ref starting with `-` can never reach git as an option.
+		const sha = (
+			await git("rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`)
+		).trim();
+		base = (await git("merge-base", sha, "HEAD")).trim();
+	} catch {
+		return undefined;
+	}
+	return (path) => git("show", `${base}:./${path}`).catch(() => undefined);
+}

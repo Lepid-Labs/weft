@@ -117,6 +117,18 @@ What is wrong in a document on its own, such as an unknown Markdoc tag, is found
 graph and not the files. Indexing records it as `WeftNode.problems` with a rule and a line, and the document validator
 reports it. `section-id-duplicate` compares the document's anchors and their aliases instead.
 
+### Service rules
+
+Every service rule reads one `serviceGraph(nodes)` ([services/graph.ts](../../packages/core/src/services/graph.ts)),
+the same one the diagrams are drawn from, so a diagram and a finding cannot disagree. A missing service is one finding
+that names all its callers, since it has one cause. `flow-call-unstated` reads the solid arrows of sequence diagrams,
+recorded per node as `flowMessages`, and looks only at arrows between two described services.
+
+`offer-changed` runs only with `--since <ref>`. It compares each offer's section, without its heading, with the merge
+base of that ref and `HEAD`, so commits that reached the branch meanwhile are not reported. It is a warning because an
+edit may well be harmless: it says who to tell. `diagram-stale` compares saved diagrams without their `click` lines,
+because those hold repository addresses that depend on who ran `weft diagrams`.
+
 ## Alternatives
 
 - **One unresolved-edge rule, with pending references suppressed.** It would conflate two fixes and hide references
@@ -145,6 +157,10 @@ Rules, their default severities, and the `rules` config that overrides them (`er
 | `validator-error` | error | `include-link-missing` | warn |
 | `entry-point-missing` | warn | `edge-anchor-by-words` | info |
 | `markdoc-invalid` | error | `section-id-duplicate` | error |
+| `service-duplicate` | error | `call-service-unknown` | error |
+| `call-offer-missing` | error | `call-flow-missing` | error |
+| `flow-call-unstated` | error | `offer-changed` | warn |
+| `diagram-stale` | warn | | |
 
 `artifact-source-unrecorded` is `info` rather than `warn` because `derives-from` is also fair as plain modelling.
 `include-link-missing` and `entry-point-missing` are `warn` so that upgrading fails no build; the second matters

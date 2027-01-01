@@ -2,17 +2,19 @@
 import type { WeftClient } from "$lib/client.js";
 import { WEFT_CLIENT_KEY } from "$lib/client.js";
 import type { RenderOptions } from "$lib/markdown.js";
-import type { WeftEdge } from "@lepid-labs/weft-core/browser";
+import { type WeftEdge, type WeftNode, linkResolver } from "@lepid-labs/weft-core/browser";
 import { getContext } from "svelte";
 import MarkdownRenderer from "./MarkdownRenderer.svelte";
 import OpenApiRenderer from "./OpenApiRenderer.svelte";
 
-interface Props extends Omit<RenderOptions, "includes"> {
+interface Props extends Omit<RenderOptions, "includes" | "services"> {
 	nodeId: string;
 	anchor?: string;
 	nodeType?: "markdown" | "openapi" | "artifact";
 	/** Manifest edges, so the renderer can expand this document's includes. */
 	edges?: WeftEdge[];
+	/** Manifest nodes, so a service's document can show who calls it. */
+	nodes?: WeftNode[];
 	onnavigate: (nodeId: string, anchor?: string) => void;
 }
 
@@ -21,6 +23,7 @@ let {
 	anchor,
 	nodeType,
 	edges,
+	nodes,
 	onnavigate,
 	remarkPlugins,
 	rehypePlugins,
@@ -35,6 +38,9 @@ const client = getContext<WeftClient>(WEFT_CLIENT_KEY);
 let includes = $derived(
 	edges ? { nodeId, edges, fetchDoc: (id: string) => client.fetchDoc(id) } : undefined
 );
+
+let services = $derived(nodes ? { nodeId, nodes } : undefined);
+let resolveLink = $derived(linkResolver(nodeId, edges ?? []));
 
 let content = $state("");
 let loading = $state(true);
@@ -120,6 +126,8 @@ $effect(() => {
 			{rehypePlugins}
 			{extendSchema}
 			{includes}
+			{services}
+			{resolveLink}
 		/>
 	{/if}
 </div>

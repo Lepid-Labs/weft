@@ -206,6 +206,59 @@ export interface DocumentProblem {
 	line: number;
 }
 
+/** How far along a service or a call is. */
+export type ServiceState = "running" | "built" | "planned";
+
+/** A fact that takes its ID and its name from the heading it stands under. */
+export interface ServiceFact {
+	id: string;
+	name: string;
+	/** 1-based line of its tag. */
+	line: number;
+}
+
+/** A call a service makes, or one that something outside makes to it. */
+export interface ServiceCall extends ServiceFact {
+	/** A part of this service or something outside it. Absent for the service as a whole. */
+	from?: string;
+	/** A part, something outside, `service`, or `service/offer`. */
+	to: string;
+	state: ServiceState;
+	/** Front matter `id`s of the documents that show this call in a flow. */
+	flows: string[];
+}
+
+/** What an architecture document states about its service, read from its Markdoc tags. */
+export interface ServiceFacts {
+	id: string;
+	name: string;
+	state: ServiceState;
+	parts: ServiceFact[];
+	/** What other services can call, and the part that answers, if the document says. */
+	offers: (ServiceFact & { part?: string })[];
+	calls: ServiceCall[];
+	/** Callers and targets that have no document of their own. */
+	outside: (ServiceFact & { state: ServiceState; store?: boolean })[];
+}
+
+/** One message of a sequence diagram, by its participants' ids. */
+export interface FlowMessage {
+	from: string;
+	to: string;
+	/** 1-based line in the source file. */
+	line: number;
+}
+
+/** A place in a document where weft keeps a diagram it generates. */
+export interface SavedDiagram {
+	/** The service it shows. Absent for the map of all services. */
+	service?: string;
+	/** 1-based line of the comment that marks it. */
+	line: number;
+	/** The Mermaid source saved there. Absent when there is none yet. */
+	source?: string;
+}
+
 export interface WeftNode {
 	id: string;
 	/**
@@ -243,6 +296,17 @@ export interface WeftNode {
 	 * checks read the graph, not the files. Absent when there is nothing.
 	 */
 	problems?: DocumentProblem[];
+	/** The `id` the document's front matter gives it, which a call names its flows by. */
+	declaredId?: string;
+	/** What the document states about the service it describes. */
+	service?: ServiceFacts;
+	/**
+	 * Messages between two described services in the document's sequence
+	 * diagrams, for checking them against the services' own calls.
+	 */
+	flowMessages?: FlowMessage[];
+	/** Generated diagrams saved in the document, for noticing when one is out of date. */
+	savedDiagrams?: SavedDiagram[];
 	/**
 	 * Hash of the document's content, for telling two copies apart and for
 	 * noticing that a generated output no longer reflects its source.

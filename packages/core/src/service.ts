@@ -6,7 +6,7 @@ import { type DocsRoot, isNamespaced, resolveDocsRoots, rootForNodeId } from "./
 import { loadContributions } from "./contributions.js";
 import { isCachePath } from "./fetch/cache.js";
 import { checkFreshness, computeInputsHash } from "./freshness.js";
-import { type FileHistory, type HistoryDepth, fileHistory } from "./git.js";
+import { type FileHistory, type HistoryDepth, contentSince, fileHistory } from "./git.js";
 import { type RootGraph, buildRootGraph, mergeGraphs, splitManifest } from "./manifest.js";
 import { SearchIndex } from "./search.js";
 import type {
@@ -19,6 +19,7 @@ import type {
 	WeftEdge,
 } from "./types.js";
 import {
+	type ValidationContext,
 	type ValidationResult,
 	type ValidatorRegistry,
 	defaultRegistry,
@@ -312,14 +313,18 @@ export class WeftService {
 	 * and a graph built earlier at `"dates"` depth has each root upgraded once
 	 * and remembered until its next rebuild.
 	 */
-	async validate(registry: ValidatorRegistry = defaultRegistry()): Promise<ValidationResult> {
+	async validate(
+		registry: ValidatorRegistry = defaultRegistry(),
+		options: { since?: string } = {}
+	): Promise<ValidationResult> {
 		const wantsHistory = registryWantsHistory(registry, this.config);
 		if (!this.manifest) {
 			await this.rebuild(undefined, wantsHistory ? "full" : "dates");
 		}
 		const manifest = await this.getManifest();
+		const compared = options.since ? await this.compareSince(manifest, options.since) : undefined;
 		if (!wantsHistory) {
-			return validateManifest(manifest, this.config, registry);
+			return validateManifest(manifest, this.config, registry, undefined, compared);
 		}
 
 		const walks: [DocsRoot, FileHistory][] = [];
@@ -330,7 +335,36 @@ export class WeftService {
 				cached?.depth === "full" ? cached.history : await this.walkHistory(root, "full"),
 			]);
 		}
-		return validateManifest(manifest, this.config, registry, graphHistoryFrom(walks));
+		return validateManifest(manifest, this.config, registry, graphHistoryFrom(walks), compared);
+	}
+
+	/**
+	 * Each service document as it was at a ref, and as it is now. A root whose
+	 * checkout does not know the ref is left out, since only the repository being
+	 * changed need have it; that none has it is a mistake in the ref.
+	 */
+	private async compareSince(
+		manifest: Manifest,
+		ref: string
+	): Promise<Pick<ValidationContext, "before" | "after">> {
+		const before = new Map<string, string>();
+		const after = new Map<string, string>();
+		let known = false;
+		for (const root of this.roots) {
+			const read = await contentSince(root.absDir, ref);
+			if (!read) continue;
+			known = true;
+			for (const node of manifest.nodes) {
+				if (!node.service || (node.project ?? "") !== root.slug) continue;
+				const match = rootForNodeId(this.roots, node.id);
+				const old = match && (await read(match.relPath));
+				if (old === undefined) continue;
+				before.set(node.id, old);
+				after.set(node.id, this.read(node.id));
+			}
+		}
+		if (!known) throw new Error(`weft check: no docs root's repository has the ref "${ref}"`);
+		return { before, after };
 	}
 
 	/** Search the index. */
