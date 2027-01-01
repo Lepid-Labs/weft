@@ -366,6 +366,8 @@ export interface Assertions {
 export interface LinkRef {
 	node: string;
 	anchor?: string;
+	/** The box or arrow of a diagram the link is on, by its ID in the diagram's source. */
+	element?: string;
 }
 
 export interface WeftEdge {

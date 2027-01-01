@@ -143,3 +143,17 @@ Acceptance criteria:
 - A copy can be saved in a document, for readers on GitHub, and validation warns when it is out of date.
 
 Set by [decision 0029](../decisions/0029-services-from-documents.md).
+
+## RQ-103 Diagrams link to documents
+
+Status: agreed
+
+A box or an arrow of a flowchart can link to a document or a section, and opens it in place. In a diagram of services,
+a service's box opens its document, and an arrow opens the request flows that show the call.
+
+Acceptance criteria:
+
+- The links are checked like links in text, and a link on something the diagram does not have is reported.
+- An element with several links offers all of them.
+- The links can be reached and followed with a keyboard.
+- A wide diagram stays readable: it scrolls rather than shrinking without limit.

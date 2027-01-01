@@ -24,6 +24,10 @@ of a paragraph or list item, the only places an `includes` edge expands. They ar
 and `mergeGraphs` keeps them only on documents that include something, since `include-link-missing` is their one
 reader ([validation](validation.md#include-rules)).
 
+A Mermaid diagram's `click <id> href "<url>" "<title>"` lines are links too. They become `references` edges whose
+`from.element` is the box or arrow. The element must appear in the diagram's source, or `diagram-click-unknown` reports
+it. That test looks for the ID as a word rather than parsing the diagram, because Mermaid's own parser needs a browser.
+
 Planned and not built: code-comment links (`@doc path/to/doc#anchor`) and OpenAPI links (`x-doc: path/to/doc#anchor`),
 both with paths relative to the repo root; sidecar `annotations`; and authoring links through the UI
 ([link authoring](ui-layout.md#link-authoring-planned)), for which these formats would be the serialization.

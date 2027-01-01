@@ -223,6 +223,13 @@ function handleKeydown(e: KeyboardEvent) {
 	.weft-doc {
 		max-inline-size: 52rem;
 	}
+	.weft-doc:has(:global(:is(.weft-mermaid, pre[data-lang="mermaid"]))) {
+		max-inline-size: none;
+	}
+	/* A wide diagram needs the room more than a panel with nothing in it does. */
+	:global(.ld-aside-layout):has(:global(.weft-mermaid)) .weft-linked:has(:global(.empty)) {
+		display: none;
+	}
 	.weft-linked {
 		flex-basis: var(--w-rhs-width);
 		max-block-size: calc(100dvh - var(--ld-shell-top, 0px) - 2rem);

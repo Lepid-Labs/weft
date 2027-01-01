@@ -18,6 +18,7 @@ import { computeInputsHash } from "./freshness.js";
 import { type Frontmatter, parseFrontmatter } from "./frontmatter.js";
 import { lastCommitDates } from "./git.js";
 import { INCLUDES, applyIncludeDefaults } from "./includes.js";
+import { unknownClicks } from "./links/clicks.js";
 import { findDiagrams, flowMessages } from "./links/diagrams.js";
 import { scanMarkdownLinks } from "./links/markdown.js";
 import { extractSidecarLinks } from "./links/sidecar.js";
@@ -46,6 +47,9 @@ export { INDEXED_EXTENSIONS, isIndexedPath, resolveIndexedExtensions };
  * and slugs now match GitHub's own slugger, so some anchor values changed.
  */
 export const MANIFEST_VERSION = 2;
+
+/** Rule reported for a `click` line whose box or arrow the diagram lacks. */
+export const DIAGRAM_CLICK_UNKNOWN = "diagram-click-unknown";
 
 /** The nodes and edges discovered in a single docs root. */
 export interface RootGraph {
@@ -127,6 +131,15 @@ export async function buildRootGraph(
 		// Lines are counted in `body`, which lacks the front matter of a plain document.
 		const skipped = countLines(raw) - countLines(body);
 		const diagrams = docType === "markdown" ? findDiagrams(body) : [];
+		for (const { source, line } of diagrams) {
+			for (const click of unknownClicks(source)) {
+				problems.push({
+					rule: DIAGRAM_CLICK_UNKNOWN,
+					message: `The diagram has no box or arrow "${click.element}" to put its link on`,
+					line: line + skipped + click.line,
+				});
+			}
+		}
 		const messages = diagrams.flatMap(({ source, line }) =>
 			flowMessages({ source, line: line + skipped })
 		);

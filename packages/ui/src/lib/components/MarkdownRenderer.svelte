@@ -312,13 +312,54 @@ function handleClick(e: MouseEvent) {
 
 	/*
 	 * Mermaid diagrams. Mermaid sizes the SVG with an inline max-width at its
-	 * natural size; a diagram wider than the measure scrolls inside its own box,
-	 * like a table, rather than shrinking its labels past legibility.
+	 * natural size, and `keepReadable` sets the smallest: one that would have to
+	 * shrink past legibility scrolls inside its own box, like a table.
 	 */
 	.markdown-body :global(.weft-mermaid) {
 		margin: 1em 0;
 		overflow-x: auto;
 		text-align: center;
+	}
+	/* A linked box or arrow. One without a link stays as mermaid drew it. */
+	.markdown-body :global(.weft-diagram-link) {
+		cursor: pointer;
+		outline: none;
+	}
+	.markdown-body :global(.weft-diagram-link.weft-active :is(rect, polygon, circle, .basic, .label-container)) {
+		stroke-width: 3px !important;
+	}
+	.markdown-body :global(.weft-diagram-link.weft-active > path:not(.weft-diagram-hit)) {
+		stroke: var(--w-accent) !important;
+		stroke-width: 3px !important;
+	}
+	.markdown-body :global(.weft-diagram-link.weft-active .edgeLabel),
+	.markdown-body :global(.weft-diagram-link.weft-active:not(:has(rect, path)) span) {
+		text-decoration: underline;
+	}
+	.markdown-body :global(.weft-diagram-link:focus-visible) {
+		outline: 2px solid var(--w-accent);
+		outline-offset: 2px;
+	}
+	.markdown-body :global(.weft-diagram-menu) {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		min-width: 10em;
+		padding: 4px;
+		text-align: left;
+		background: var(--w-bg-elevated);
+		border: 1px solid var(--w-border);
+		border-radius: 6px;
+		box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+	}
+	.markdown-body :global(.weft-diagram-menu a) {
+		display: block;
+		padding: 6px 10px;
+		border-radius: 4px;
+	}
+	.markdown-body :global(.weft-diagram-menu a:is(:hover, :focus)) {
+		background: var(--w-accent-subtle);
+		outline: none;
 	}
 	.markdown-body :global(.weft-mermaid svg) {
 		height: auto;

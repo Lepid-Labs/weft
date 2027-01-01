@@ -16,8 +16,14 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and ver
   service and a map of them all, and `weft check` reports calls and request flows that do not agree across documents
   and repositories.
 - `weft diagrams` writes those diagrams into documents for readers on GitHub, and `diagram-stale` reports old ones.
+- Boxes and arrows of a Mermaid flowchart can link to documents (`click <id> href "<url>"`), and open them in place. The
+  links are part of the graph, and `diagram-click-unknown` reports one on something the diagram does not have.
 - `weft check --since <ref>` and `weft analyze --since <ref>` name the services that call something whose documentation
   was edited.
+
+### Changed
+
+- A page with a diagram uses the full width. A diagram shrinks to at most half its size, and then scrolls.
 
 ### Fixed
 
