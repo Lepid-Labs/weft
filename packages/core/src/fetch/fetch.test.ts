@@ -1,5 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	renameSync,
+	rmSync,
+	utimesSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -8,7 +16,7 @@ import { lastCommitDates } from "../git.js";
 import { buildManifest } from "../manifest.js";
 import type { WeftConfig } from "../types.js";
 import { repoCacheDir } from "./cache.js";
-import { cloneAtSha, resolveRemoteRef } from "./clone.js";
+import { COPY_TTL_MS, cloneAtSha, cloneUrls, resolveRemoteRef } from "./clone.js";
 import { fetchRepo, resolveFetchedRepos } from "./resolve.js";
 
 /**
@@ -190,5 +198,55 @@ describe("fetchRepo and resolveFetchedRepos", () => {
 
 	it("rejects a malformed identity", async () => {
 		await expect(fetchRepo("not-an-identity", opts())).rejects.toThrow(/org\/repo/);
+	});
+});
+
+describe("WEFT_CLONE_BASE", () => {
+	it("names the mirror every repo is cloned from, GitHub without it", () => {
+		expect(cloneUrls({})("acme/shop")).toBe("https://github.com/acme/shop.git");
+		const mirror = cloneUrls({ WEFT_CLONE_BASE: "http://git.example.com/" });
+		expect(mirror("acme/shop")).toBe("http://git.example.com/acme/shop.git");
+		expect(() => cloneUrls({ WEFT_CLONE_BASE: "git.example.com" })).toThrow(/must be a URL/);
+	});
+
+	it("is fetched from, with an error that does not ask for a GitHub token", async () => {
+		const mirror = join(workspace, "mirror");
+		mkdirSync(join(mirror, "acme"), { recursive: true });
+		git(workspace, "clone", "-q", "--bare", remote, join(mirror, "acme", "shop.git"));
+		const bare = join(mirror, "acme", "shop.git");
+		git(bare, "config", "uploadpack.allowFilter", "true");
+		git(bare, "config", "uploadpack.allowReachableSHA1InWant", "true");
+		const mirrored = {
+			env: {
+				WEFT_CACHE_DIR: join(workspace, "mirror-cache"),
+				WEFT_CLONE_BASE: pathToFileURL(mirror).href,
+			},
+		};
+		const dir = await fetchRepo("acme/shop", mirrored);
+		expect(existsSync(join(dir, "docs", "README.md"))).toBe(true);
+
+		const missing = await fetchRepo("acme/none", mirrored).catch((err: Error) => err.message);
+		expect(missing).toMatch(/could not fetch file:/);
+		expect(missing).not.toMatch(/GH_TOKEN/);
+	});
+});
+
+describe("old copies", () => {
+	it("are deleted once nothing has opened them for a week", async () => {
+		const own = { ...opts(), env: { WEFT_CACHE_DIR: join(workspace, "old-cache") } };
+		const current = await fetchRepo("acme/shop", own);
+		const copyAged = async (sha: string, age: number) => {
+			const dir = repoCacheDir("acme/shop", sha.repeat(40), own.env);
+			await cloneAtSha(remoteUrl, headSha, `${dir}.new`);
+			renameSync(`${dir}.new`, dir);
+			const then = new Date(Date.now() - age);
+			utimesSync(join(dir, ".git", "weft-complete"), then, then);
+			return dir;
+		};
+		const old = await copyAged("a", COPY_TTL_MS + 60_000);
+		const recent = await copyAged("b", COPY_TTL_MS - 60_000);
+
+		await fetchRepo("acme/shop", own);
+		expect([current, old, recent].map((dir) => existsSync(dir))).toEqual([true, false, true]);
 	});
 });

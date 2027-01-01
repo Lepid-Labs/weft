@@ -19,6 +19,7 @@ Why it exists and who it is for: [docs/PURPOSE.md](docs/PURPOSE.md).
 |----------------------|---------|
 | `GH_TOKEN`, `GITHUB_TOKEN` | GitHub token used to fetch a private repository for `weft serve --repo`. Checked in that order; without either, weft asks `gh auth token`. Public repositories need neither |
 | `WEFT_CACHE_DIR` | Where fetched repositories are cached. Defaults to `$XDG_CACHE_HOME/weft` |
+| `WEFT_CLONE_BASE` | Clone from this URL instead of `https://github.com`: a mirror that serves each repository at `<base>/<org>/<repo>.git`. No GitHub token is sent to it |
 | `XDG_CACHE_HOME` | Base cache directory when `WEFT_CACHE_DIR` is unset. Defaults to `~/.cache` |
 | `NO_COLOR` | When set, `weft serve` prints its `[OK]`/`[FAIL]` status without color |
 

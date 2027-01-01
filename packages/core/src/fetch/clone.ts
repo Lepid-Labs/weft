@@ -1,6 +1,14 @@
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import {
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	rmSync,
+	statSync,
+	utimesSync,
+	writeFileSync,
+} from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { gitAuthEnv } from "./auth.js";
 
@@ -20,6 +28,25 @@ export function githubUrl(identity: string): string {
 	return `https://github.com/${identity}.git`;
 }
 
+/**
+ * Where repos are cloned from: `https://github.com`, or the mirror that
+ * `WEFT_CLONE_BASE` names, which serves each repo at `<base>/<org>/<repo>.git`.
+ *
+ * An environment variable and not a config option because it belongs to the
+ * machine weft runs on: the same docs are read from a mirror inside one network
+ * and from GitHub everywhere else.
+ */
+export function cloneUrls(env: NodeJS.ProcessEnv = process.env): (identity: string) => string {
+	const base = env.WEFT_CLONE_BASE?.trim().replace(/\/+$/, "");
+	if (!base) return githubUrl;
+	if (!/^(?:https?|ssh|file):\/\/./.test(base)) {
+		throw new Error(
+			`weft fetch: WEFT_CLONE_BASE must be a URL such as "https://git.example.com", not "${base}"`
+		);
+	}
+	return (identity) => `${base}/${identity}.git`;
+}
+
 async function git(args: string[], token: string | undefined): Promise<string> {
 	const { stdout } = await exec("git", args, {
 		windowsHide: true,
@@ -36,12 +63,16 @@ async function git(args: string[], token: string | undefined): Promise<string> {
  */
 function fetchError(what: string, token: string | undefined, cause: unknown): Error {
 	const stderr = (cause as { stderr?: string })?.stderr?.trim();
+	// "" means that no token is to be used, so asking for one would mislead.
+	const advice = token
+		? ["A token was supplied; check that it can read this repository."]
+		: token === undefined
+			? ["For a private repository, set GH_TOKEN or GITHUB_TOKEN, or run `gh auth login`."]
+			: [];
 	return new Error(
 		[
 			`weft fetch: could not fetch ${what} — the repository was not found, or you do not have access.`,
-			token
-				? "A token was supplied; check that it can read this repository."
-				: "For a private repository, set GH_TOKEN or GITHUB_TOKEN, or run `gh auth login`.",
+			...advice,
 			...(stderr ? [stderr] : []),
 		].join("\n")
 	);
@@ -110,7 +141,13 @@ export async function cloneAtSha(
 	dir: string,
 	token?: string
 ): Promise<void> {
-	if (existsSync(join(dir, ".git", COMPLETE_MARKER))) return;
+	const marker = join(dir, ".git", COMPLETE_MARKER);
+	if (existsSync(marker)) {
+		// Its age is how long the copy has gone unopened; see `clearOldCopies`.
+		const now = new Date();
+		utimesSync(marker, now, now);
+		return;
+	}
 
 	rmSync(dir, { recursive: true, force: true });
 	mkdirSync(dirname(dir), { recursive: true });
@@ -126,5 +163,31 @@ export async function cloneAtSha(
 		rmSync(dir, { recursive: true, force: true });
 		throw fetchError(`${url} at ${sha}`, token, err);
 	}
-	writeFileSync(join(dir, ".git", COMPLETE_MARKER), "");
+	writeFileSync(marker, "");
+}
+
+/** How long a fetched copy is kept after it was last opened. */
+export const COPY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Delete a repo's other fetched copies that nothing has opened for a week.
+ *
+ * Every commit a branch moves to gets a copy of its own, so a server that
+ * refreshes daily would fill its disk. The week is for the copies other
+ * servers still read from the same cache: a copy is opened once, at the start,
+ * and the server goes on reading it. Deleting one costs a clone at most.
+ */
+export function clearOldCopies(dir: string): void {
+	const repoDir = dirname(dir);
+	for (const name of readdirSync(repoDir)) {
+		if (!FULL_SHA.test(name) || name === basename(dir)) continue;
+		const copy = join(repoDir, name);
+		const marker = join(copy, ".git", COMPLETE_MARKER);
+		try {
+			const opened = statSync(existsSync(marker) ? marker : copy).mtimeMs;
+			if (Date.now() - opened > COPY_TTL_MS) rmSync(copy, { recursive: true, force: true });
+		} catch {
+			// Another server got to it first, or still has it open. The next fetch tries again.
+		}
+	}
 }

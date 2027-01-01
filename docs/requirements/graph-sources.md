@@ -61,7 +61,8 @@ Acceptance criteria:
 - Fetched roots are read-only: nothing is written into them, and they are not watched.
 - Private repositories authenticate with a token from the environment or the GitHub CLI, which is never written to
   repository config or visible in a process listing.
-- GitHub only; other hosts are out of scope.
+- A copy that nothing has opened for a week is deleted at the next fetch of its repository.
+- A git mirror of GitHub can be named to clone from, and never receives the GitHub token. Other hosts are out of scope.
 
 Set by [decision 0021](../decisions/0021-serve-without-a-checkout.md).
 
