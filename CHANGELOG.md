@@ -6,6 +6,8 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and ver
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
 ### Added
 
 - A document can opt in to [Markdoc](https://markdoc.dev) with `format: markdoc` in its front matter, and name its
@@ -20,7 +22,6 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and ver
   links are part of the graph, and `diagram-click-unknown` reports one on something the diagram does not have.
 - `weft check --since <ref>` and `weft analyze --since <ref>` name the services that call something whose documentation
   was edited.
-
 - `WEFT_CLONE_BASE` makes `weft serve --repo` clone from a git mirror instead of GitHub.
 
 ### Changed
@@ -111,7 +112,8 @@ First release to npm, as `@lepid-labs/weft`, `@lepid-labs/weft-core` and `@lepid
   provenance that tells an agent when a manifest is stale (#60).
 - An embeddable, sanitized document viewer (#58), and the lepid-design styles (#83).
 
-[Unreleased]: https://github.com/Lepid-Labs/weft/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Lepid-Labs/weft/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Lepid-Labs/weft/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Lepid-Labs/weft/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Lepid-Labs/weft/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Lepid-Labs/weft/compare/v0.1.4...v0.2.0
