@@ -22,6 +22,14 @@ commits survive it: `git log` still answers, so `modified` dates and the history
 over a checkout ([validation](validation.md#git-history)). A tarball would silently reintroduce the date-less failure
 mode Weft exists to catch.
 
+### Mirrors
+
+`WEFT_CLONE_BASE` names a git server to clone from instead of `https://github.com`, at `<base>/<org>/<repo>.git`. It is
+an environment variable because it belongs to the machine and not to the docs: the same config is served from a mirror
+inside one network and from GitHub elsewhere. A repo keeps its `org/repo` identity and its place in the cache, so links
+to GitHub still resolve. The mirror must allow partial clones and fetching by commit (`uploadpack.allowFilter`,
+`uploadpack.allowAnySHA1InWant`). It is never sent a GitHub token.
+
 ### Cache
 
 Clones live under `<cache>/github.com/<org>/<repo>/<sha>`. The cache root is `WEFT_CACHE_DIR`, else
@@ -33,6 +41,10 @@ Clones live under `<cache>/github.com/<org>/<repo>/<sha>`. The cache root is `WE
   a sha or tag resolution never expires, since the clone it names cannot change. `--refresh` forces re-resolution.
 - **An interrupted clone is redone.** A completed clone carries a completion marker; one without it is cloned again
   rather than served half-written.
+- **Old copies are deleted.** Each commit a branch moves to gets its own clone, so a server that refreshes daily would
+  fill its disk. Every fetch deletes the repo's other copies that nothing has opened for a week
+  (`clearOldCopies` in [clone.ts](../../packages/core/src/fetch/clone.ts)). The week protects other servers that read
+  from the same cache, because a server opens a copy once, when it starts.
 - `--ref` picks a branch, tag or full sha; the default is the remote's HEAD.
 
 ### Authentication
@@ -65,7 +77,7 @@ cache entry and anything outside it is another repo's clone ([sub-root.ts](../..
 
 - **Command line:** `weft serve --repo <org/repo>` (alias `--gh`), with `--ref`, `--refresh` and `--dir`. Usage is in
   the [multiple repositories guide](../guides/multiple-repositories.md).
-- **Environment:** `WEFT_CACHE_DIR` and `XDG_CACHE_HOME` place the cache; `GH_TOKEN` and `GITHUB_TOKEN` authenticate.
+- **Environment:** `WEFT_CACHE_DIR` and `XDG_CACHE_HOME` place the cache; `WEFT_CLONE_BASE` names a mirror; `GH_TOKEN` and `GITHUB_TOKEN` authenticate.
 - **Cache layout:** `<cache>/github.com/<org>/<repo>/<sha>/` per clone and `<cache>/github.com/<org>/<repo>/refs.json`
   per repo.
 
@@ -74,4 +86,6 @@ cache entry and anything outside it is another repo's clone ([sub-root.ts](../..
 - `weft check` over fetched roots is deliberately deferred, including the choice between reporting fetched roots
   separately and a `--local-only` mode.
 - A branch served within 15 minutes of a push may show the previous commit unless `--refresh` is passed.
-- GitHub only: a repo hosted elsewhere cannot be served without a checkout.
+- GitHub only: a repo hosted elsewhere cannot be served without a checkout. A mirror is a copy of GitHub's repos.
+- A server that runs for more than a week without a refresh can lose its copy to another server on the same cache. Give
+  long-running servers a cache each.

@@ -21,8 +21,11 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and ver
 - `weft check --since <ref>` and `weft analyze --since <ref>` name the services that call something whose documentation
   was edited.
 
+- `WEFT_CLONE_BASE` makes `weft serve --repo` clone from a git mirror instead of GitHub.
+
 ### Changed
 
+- Fetched copies of a repository that nothing has opened for a week are deleted at its next fetch.
 - A page with a diagram uses the full width. A diagram shrinks to at most half its size, and then scrolls.
 
 ### Fixed

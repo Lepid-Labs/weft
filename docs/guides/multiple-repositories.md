@@ -87,6 +87,19 @@ invalidates cleanly. A branch's ref resolution is re-checked after 15 minutes, o
 Fetched checkouts are read-only: nothing is written into them, and they are not watched for changes. How fetching
 works is in [Repo fetching](../design/repo-fetching.md).
 
+Copies that nothing has opened for a week are deleted at the next fetch of that repo.
+
+### Fetching from a mirror
+
+Set `WEFT_CLONE_BASE` to clone from a git mirror instead of GitHub:
+
+```sh
+WEFT_CLONE_BASE=https://git.example.com weft serve --repo acme/design-review
+```
+
+Weft then clones `https://git.example.com/acme/design-review.git`, and every repo the config references from the same
+place. What the mirror must allow is in [Repo fetching](../design/repo-fetching.md#mirrors).
+
 ### Several sites in one repo
 
 One repo can hold several sites, each a directory with its own `weft.config.yaml` and docs. `--dir` serves one of

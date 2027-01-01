@@ -3,7 +3,7 @@ import { REPO_IDENTITY, resolveRepos } from "../repos.js";
 import type { WeftConfig } from "../types.js";
 import { resolveToken } from "./auth.js";
 import { readCachedSha, repoCacheDir, writeCachedSha } from "./cache.js";
-import { cloneAtSha, githubUrl, resolveRemoteRef } from "./clone.js";
+import { clearOldCopies, cloneAtSha, cloneUrls, githubUrl, resolveRemoteRef } from "./clone.js";
 
 /** How a fetch run resolves refs, credentials and cache placement. */
 export interface FetchOptions {
@@ -13,7 +13,7 @@ export interface FetchOptions {
 	refresh?: boolean;
 	/** Token to authenticate with. Undefined means resolve one; "" means none. */
 	token?: string;
-	/** Clone URL per identity. A test seam; defaults to github.com HTTPS. */
+	/** Clone URL per identity. Defaults to github.com over HTTPS, or to `WEFT_CLONE_BASE`. */
 	urlFor?: (identity: string) => string;
 	/** Environment for cache placement and token lookup. Defaults to process.env. */
 	env?: NodeJS.ProcessEnv;
@@ -31,8 +31,10 @@ export async function fetchRepo(identity: string, opts: FetchOptions = {}): Prom
 		throw new Error(`weft fetch: "${identity}" is not a repo identity of the form "org/repo"`);
 	}
 	const env = opts.env ?? process.env;
-	const token = opts.token ?? (await resolveToken(env));
-	const url = (opts.urlFor ?? githubUrl)(identity);
+	const url = (opts.urlFor ?? cloneUrls(env))(identity);
+	// A GitHub token is GitHub's alone: a mirror is never offered one.
+	const isGithub = url === githubUrl(identity);
+	const token = opts.token ?? (isGithub ? await resolveToken(env) : "");
 	const ref = opts.ref ?? "HEAD";
 
 	let sha = opts.refresh ? undefined : readCachedSha(identity, ref, env);
@@ -44,6 +46,7 @@ export async function fetchRepo(identity: string, opts: FetchOptions = {}): Prom
 
 	const dir = repoCacheDir(identity, sha, env);
 	await cloneAtSha(url, sha, dir, token);
+	clearOldCopies(dir);
 	return dir;
 }
 
