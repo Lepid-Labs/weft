@@ -32,6 +32,17 @@ single processor would let a self-registering plugin walk straight past the sani
 - **Stage 2, first-party:** strip a document's own heading ids, `rehype-slug`, drop forged ids, heading permalinks,
   highlighting, code-language labels, table wrapping, then `rehype-sanitize` and stringify.
 
+### Markdoc documents
+
+A document with `format: markdoc` ([0028](../decisions/0028-markdoc-documents.md)) enters stage 1 another way:
+`markdocToHast` in core turns it into an HTML tree, and contributed rehype plugins, include expansion and all of stage
+2 run as for Markdown. Its section IDs travel in the nodes' `data`, which raw HTML cannot set, and stage 2 puts them on
+the headings after the slugger.
+
+The library is handed to core's functions rather than imported by them. The UI loads it as a lazy chunk, and the embed
+swaps that module for a pinned CDN import at build time, since its bundles are single files. If it cannot be loaded,
+the document renders as Markdown with its tags as text.
+
 ### Sanitizer
 
 The allowlist is built from `defaultSchema`, GitHub's own, and widened only where something needs it. It is an
@@ -102,8 +113,8 @@ isolating each diagram, and a page-wide queue, because `mermaid.initialize` is g
 The loader comes from Svelte context (`MERMAID_LOADER_KEY`). The UI's `+layout.svelte` sets a lazy `import("mermaid")`
 compiled out of SSR. The embed sets a pinned jsDelivr import (`src/mermaid-cdn.ts`, its version from a Vite `define`)
 unless the host passes its own loader through the `mermaid` option, or `false` for none.
-[check-mermaid.mjs](../../packages/embed/scripts/check-mermaid.mjs) fails the embed build if a bundle inlines mermaid
-or loses the pin.
+[check-cdn.mjs](../../packages/embed/scripts/check-cdn.mjs) fails the embed build if a bundle inlines mermaid or
+Markdoc, or loses a pin.
 
 ### OpenAPI renderer
 

@@ -1,3 +1,4 @@
+import { blankFrontmatter, isMarkdoc, markdocToHast } from "@lepid-labs/weft-core/browser";
 import type { Root } from "hast";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
@@ -10,11 +11,14 @@ import remarkRehype from "remark-rehype";
 import { type PluggableList, unified } from "unified";
 import { VFile } from "vfile";
 import { type IncludeOptions, expandIncludes } from "./include-expansion.js";
+import { loadMarkdoc } from "./markdoc-library.js";
 import {
 	rehypeCodeLanguage,
 	rehypeDropForgedIds,
 	rehypeDropHeadingIds,
 	rehypeHeadingPermalinks,
+	rehypeSectionAliases,
+	rehypeSectionIds,
 	rehypeTableWrap,
 } from "./rehype-affordances.js";
 
@@ -214,7 +218,10 @@ function validateSchema(schema: unknown): SanitizeSchema {
 }
 
 export interface RenderOptions {
-	/** Extra remark plugins, applied to the Markdown tree before it becomes HTML. */
+	/**
+	 * Extra remark plugins, applied to the Markdown tree before it becomes HTML.
+	 * A Markdoc document has no such tree, so they don't apply to one.
+	 */
 	remarkPlugins?: PluggableList;
 	/**
 	 * Extra rehype plugins, applied to the HTML tree.
@@ -239,6 +246,19 @@ export interface RenderOptions {
 	 * edges loses nothing but the expansion.
 	 */
 	includes?: IncludeOptions;
+}
+
+/**
+ * The HTML tree of a Markdoc document, as untrusted as a Markdown one's.
+ *
+ * The library arrives with the first document that needs it, so a site without
+ * Markdoc never downloads it. Undefined when it cannot be loaded.
+ */
+async function markdocTree(source: string, options: RenderOptions): Promise<Root | undefined> {
+	const library = await loadMarkdoc().catch(() => undefined);
+	if (!library) return undefined;
+	const contributed = unified().use(options.rehypePlugins ?? []);
+	return (await contributed.run(markdocToHast(library, source) as Root, new VFile(source))) as Root;
 }
 
 /**
@@ -276,7 +296,14 @@ export async function renderMarkdown(
 	);
 
 	// Stage 1 — everything a host can reach. Its output is untrusted.
-	const untrustedTree = async (source: string): Promise<Root> => {
+	const untrustedTree = async (text: string): Promise<Root> => {
+		const markdoc = isMarkdoc(text);
+		const tree = markdoc ? await markdocTree(text, options) : undefined;
+		if (tree) return tree;
+		// Without the library the document still reads, with its tags as text —
+		// what GitHub shows too.
+		const source = markdoc ? blankFrontmatter(text) : text;
+
 		const contributed = unified()
 			.use(remarkParse)
 			.use(remarkGfm)
@@ -311,9 +338,12 @@ export async function renderMarkdown(
 	// to the END of its own processor's list — past every pass below, including
 	// the sanitizer, if these shared one processor. They do not. A plugin can
 	// only ever append to the stage it was given.
+	const aliases = new Map<string, string>();
 	const trusted = unified()
 		.use(rehypeDropHeadingIds)
 		.use(rehypeSlug)
+		// A Markdoc section's own ID replaces the slug, which stays as an alias.
+		.use(rehypeSectionIds, aliases)
 		// After the slugger, so a heading that slugs onto an id the generator
 		// already used is caught as the duplicate it is.
 		.use(rehypeDropForgedIds)
@@ -325,6 +355,8 @@ export async function renderMarkdown(
 		.use(rehypeCodeLanguage)
 		.use(rehypeTableWrap)
 		.use(rehypeSanitize, schema)
+		// After the sanitizer, which rightly allows no id on a `span`.
+		.use(rehypeSectionAliases, aliases)
 		.use(rehypeStringify);
 
 	return trusted.stringify((await trusted.run(tree)) as Root);

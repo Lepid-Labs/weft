@@ -9,6 +9,9 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 // The version the CDN loader pins (src/mermaid-cdn.ts): the one installed here,
 // so a lockfile bump is the whole cost of moving to a new mermaid.
 const { version: mermaidVersion } = createRequire(import.meta.url)("mermaid/package.json");
+// Likewise for Markdoc (src/markdoc-cdn.ts), which is core's dependency.
+const coreRequire = createRequire(fileURLToPath(new URL("../core/package.json", import.meta.url)));
+const { version: markdocVersion } = coreRequire("@markdoc/markdoc/package.json");
 
 /**
  * Two bundles, one build each: lib-mode IIFE takes a single entry. The default
@@ -28,6 +31,7 @@ export default defineConfig(({ mode }) => {
 		plugins: [svelte()],
 		define: {
 			__MERMAID_VERSION__: JSON.stringify(mermaidVersion),
+			__MARKDOC_VERSION__: JSON.stringify(markdocVersion),
 		},
 		build: {
 			lib: {
@@ -42,6 +46,11 @@ export default defineConfig(({ mode }) => {
 		},
 		resolve: {
 			alias: [
+				// Markdoc comes from a CDN here, not from a chunk of the app's build.
+				{
+					find: /^\.\/markdoc-library\.js$/,
+					replacement: path.resolve(__dirname, "src/markdoc-cdn.ts"),
+				},
 				// Resolve SvelteKit's $lib alias to the UI package's lib directory
 				{ find: "$lib", replacement: path.resolve(__dirname, "../ui/src/lib") },
 				// neon-butterfly's .ld-bg page artwork is a 1.2MB PNG, and lib-mode

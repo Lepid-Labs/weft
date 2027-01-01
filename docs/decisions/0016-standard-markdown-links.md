@@ -1,6 +1,6 @@
 # 0016 Link with standard Markdown, slugged as GitHub does
 
-Status: accepted
+Status: accepted, amended by [0028](0028-markdoc-documents.md) for documents that opt in to Markdoc
 
 ## Context
 

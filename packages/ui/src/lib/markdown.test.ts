@@ -499,8 +499,78 @@ describe("rendered ids match the indexed anchors (this repo's own docs)", () => 
 	});
 
 	for (const file of files) {
+		// The same headings read as Markdoc: indexing parses those with the Markdown
+		// parser and the page with Markdoc's own, so the two have to agree.
+		it(`matches for ${file} as Markdoc`, async () => {
+			const text = readFileSync(resolve(DOCS, file), "utf-8");
+			if (text.startsWith("---")) return;
+			await assertAnchorsReachable(`---\nformat: markdoc\n---\n${text}`);
+		});
+
 		it(`matches for ${file}`, async () => {
 			await assertAnchorsReachable(readFileSync(resolve(DOCS, file), "utf-8"));
 		});
 	}
+});
+
+describe("a Markdoc document", () => {
+	const doc = (body: string) => `---\nformat: markdoc\n---\n${body}`;
+
+	it("gives a section its own id, and keeps its words' anchor on the page", async () => {
+		const source = doc("# Orders\n\n## Ask for a payment {% #ask-payment %}\n");
+		await assertAnchorsReachable(source);
+		const html = await renderMarkdown(source);
+		expect(html).toContain('<h2 id="ask-payment"><span id="ask-for-a-payment"');
+		expect(html).toContain('href="#ask-payment"');
+		expect(html).not.toContain("format: markdoc");
+		expect(html).not.toContain("{%");
+	});
+
+	it("leaves an alias to the heading that has that id", async () => {
+		const html = await renderMarkdown(doc("## Refunds {% #money %}\n\n## Other {% #refunds %}\n"));
+		expect(html.match(/id="refunds"/g)).toHaveLength(1);
+		expect(html).toContain('<h2 id="refunds">');
+	});
+
+	it("shows raw HTML as text", async () => {
+		const html = await renderMarkdown(doc("<img src=x onerror=alert(1)>\n"));
+		expect(html).not.toContain("<img");
+	});
+
+	it("drops an unsafe link like any other document", async () => {
+		const html = await renderMarkdown(doc("{% if true %}\n[x](javascript:alert)\n{% /if %}\n"));
+		expect(html).not.toContain("href");
+	});
+
+	it("keeps fences for the highlighter and the diagrams, and wraps tables", async () => {
+		const html = await renderMarkdown(
+			doc("```js\nconst a = 1;\n```\n\n```mermaid\nflowchart LR\n```\n\n| a |\n|---|\n| 1 |\n")
+		);
+		expect(html).toContain("hljs-keyword");
+		expect(html).toContain('<pre data-lang="mermaid"><code class="language-mermaid">');
+		expect(html).toContain('<div class="table-wrap"><table>');
+	});
+
+	it("applies rehype plugins and expands includes of its sections", async () => {
+		const html = await renderMarkdown("# Host\n\n[b](b.md#pay)\n", {
+			rehypePlugins: [],
+			includes: {
+				nodeId: "a.md",
+				edges: [{ from: { node: "a.md" }, to: { node: "b.md", anchor: "#pay" }, type: "includes" }],
+				fetchDoc: async () => doc("# B\n\n## Payment {% #pay %}\n\nOnce.\n\n## Next\n"),
+			},
+		});
+		expect(html).toContain('<h2 id="pay">');
+		expect(html).toContain("Once.");
+		expect(html).not.toContain("Next");
+		expect(html).not.toContain("{%");
+	});
+
+	it("does not let a Markdown document choose a heading's id", async () => {
+		const html = await renderMarkdown(
+			'<h2 id="x" data-section-id="x">Words</h2>\n\n## Two {% #y %}\n'
+		);
+		expect(html).toContain('id="words"');
+		expect(html).not.toContain('id="y"');
+	});
 });

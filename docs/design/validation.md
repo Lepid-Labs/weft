@@ -111,6 +111,12 @@ connected component. The renderer guards cycles too ([rendering pipeline](render
 `weft check` reports exactly the includes a page leaves as plain links, including node-id-relative cross-project hrefs,
 which no edge records but which do expand.
 
+### Problems inside one document
+
+What is wrong in a document on its own, such as an unknown Markdoc tag, is found while indexing, since checks read the
+graph and not the files. Indexing records it as `WeftNode.problems` with a rule and a line, and the document validator
+reports it. `section-id-duplicate` compares the document's anchors and their aliases instead.
+
 ## Alternatives
 
 - **One unresolved-edge rule, with pending references suppressed.** It would conflate two fixes and hide references
@@ -137,7 +143,8 @@ Rules, their default severities, and the `rules` config that overrides them (`er
 | `node-duplicate` | info | `artifact-source-unrecorded` | info |
 | `node-diverged` | warn | `include-cycle` | error |
 | `validator-error` | error | `include-link-missing` | warn |
-| `entry-point-missing` | warn | | |
+| `entry-point-missing` | warn | `edge-anchor-by-words` | info |
+| `markdoc-invalid` | error | `section-id-duplicate` | error |
 
 `artifact-source-unrecorded` is `info` rather than `warn` because `derives-from` is also fair as plain modelling.
 `include-link-missing` and `entry-point-missing` are `warn` so that upgrading fails no build; the second matters

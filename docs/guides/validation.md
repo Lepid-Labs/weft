@@ -52,6 +52,7 @@ check supplied by an external tool — still loads.
 | `edge-target-missing` | `error` | A link points at a document that is not in the graph |
 | `edge-anchor-missing` | `error` | The target document exists, but defines no such anchor |
 | `edge-source-anchor-missing` | `error` | A sidecar declares a source `anchor` its own document does not define |
+| `edge-anchor-by-words` | `info` | A link names a section by its heading's words, although the section has an [ID](markdoc-documents.md#name-a-section) |
 | `edge-pending` | `info` | A link marked `pending` still does not resolve |
 | `edge-pending-resolved` | `info` | A link marked `pending` now resolves, so the marker can be dropped |
 | `assert-version-mismatch` | `error` | A link asserts a version its target no longer declares |
@@ -65,6 +66,8 @@ check supplied by an external tool — still loads.
 | `include-cycle` | `error` | Documents include each other in a cycle, so no composed form of them exists |
 | `include-link-missing` | `warn` | An include edge matches no link standing alone in its document, so nothing expands |
 | `entry-point-missing` | `warn` | The configured `entryPoint` names no document, so the UI opens its default instead |
+| `markdoc-invalid` | `error` | A [Markdoc document](markdoc-documents.md) uses a tag, an attribute or a section ID that is not valid |
+| `section-id-duplicate` | `error` | Two sections of one document answer to the same anchor |
 | `validator-error` | `error` | A rule threw while running |
 
 The artifact rules are explained in [Staleness](generated-artifacts.md#staleness), and the include rules in
@@ -73,7 +76,8 @@ The artifact rules are explained in [Staleness](generated-artifacts.md#staleness
 
 A missing document and a missing anchor are separate rules because they usually have different causes and different
 fixes: the first means the path is wrong or the document was never written, the second means the section moved or was
-renamed. When a heading was reworded rather than deleted, `edge-anchor-missing` names the anchor it most likely became.
+renamed. When a heading was reworded rather than deleted, `edge-anchor-missing` names the anchor it most likely became, which is
+the section's ID if it has one.
 
 ### Moved documents
 

@@ -11,6 +11,10 @@ export default defineConfig({
 				replacement: resolve(__dirname, "../../packages/core/src/browser.ts"),
 			},
 			{
+				find: "@lepid-labs/weft-core/markdoc",
+				replacement: resolve(__dirname, "../../packages/core/src/markdoc/index.ts"),
+			},
+			{
 				find: "@lepid-labs/weft-core",
 				replacement: resolve(__dirname, "../../packages/core/src/index.ts"),
 			},

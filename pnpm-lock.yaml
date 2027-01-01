@@ -45,6 +45,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@markdoc/markdoc':
+        specifier: ^0.7.0
+        version: 0.7.0(@types/react@19.3.0)(react@19.3.0)
       chokidar:
         specifier: ^4.0.0
         version: 4.0.3
@@ -501,6 +504,16 @@ packages:
 
   '@lepid-labs/styles@1.0.2':
     resolution: {integrity: sha512-FPLMS2CJgM+2Na++uzy/iwxMbvCKImyg8tVZa/+FnfLAu3AbezWce1nCLp8AH3i5lVv/kwo8Y+iGk3Ex4+m9pw==}
+
+  '@markdoc/markdoc@0.7.0':
+    resolution: {integrity: sha512-ucOnEIfrIu6HePyZiWEDCXmDumXtxmvm6K/avyzurPqQD34VAYGAFnxz9Kxg5mXfPTMHcNxoWsmLyOZmYhWtiQ==}
+    engines: {node: '>=14.7.0'}
+    peerDependencies:
+      '@types/react': '*'
+      react: '*'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@mermaid-js/parser@2.0.0':
     resolution: {integrity: sha512-K8BeapFUfrfxbRAUQAG5oBOCwo1+bNWzaVnPxTCutkfrTBn6T/j91FIhqxWJ32SUeQ9T3iy1zcmPZ5ROZEvDrg==}
@@ -2209,6 +2222,12 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.5.5
 
   '@lepid-labs/styles@1.0.2': {}
+
+  '@markdoc/markdoc@0.7.0(@types/react@19.3.0)(react@19.3.0)':
+    dependencies:
+      '@types/react': 19.3.0
+    optionalDependencies:
+      react: 19.3.0
 
   '@mermaid-js/parser@2.0.0':
     dependencies:

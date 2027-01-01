@@ -81,6 +81,12 @@ the same library, so the two agree by construction rather than by being kept in 
 asserts that every indexed anchor resolves to an element id in the output. Without it either side can regress
 silently.
 
+A document that opts in to Markdoc ([0028](../decisions/0028-markdoc-documents.md)) can name a section on its heading,
+`## Refunds {% #refunds %}`. The ID is the anchor's `slug`, and the slug of the words becomes its `alias`. Edges match
+either, so giving a section an ID breaks no link. Headings and links in such a document are read with the Markdown
+parser, with raw HTML switched off and the front matter blanked so that lines count from the top of the file. The page
+puts the ID on the heading and the alias on an empty `span` inside it, added after the sanitizer.
+
 An anchor is an object, not a bare slug. Its `text` is what lets a renamed heading be told apart from a deleted one: a
 slug that vanished while its text survives elsewhere is a rename, so a rule can suggest the new target rather than
 only report breakage.
@@ -103,7 +109,8 @@ only report breakage.
 
   | Field | Present for | Meaning |
   |-------|-------------|---------|
-  | `slug` | all | URL fragment including `#`; the only field an edge matches on |
+  | `slug` | all | URL fragment including `#`, which an edge matches on |
+  | `alias` | Markdoc headings with an ID | The slug of the heading's words, which an edge matches too |
   | `text` | all | Text the slug came from: the rendered heading, or the operation id or schema name |
   | `line` | Markdown | 1-based line in the source file |
   | `level` | Markdown | Heading level, 1 to 6 |

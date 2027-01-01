@@ -94,9 +94,11 @@ export type {
 	ValidationResult,
 	Validator,
 } from "./validate/index.js";
+export { isMarkdoc } from "./markdoc/format.js";
 export type {
 	Anchor,
 	Assertions,
+	DocumentProblem,
 	IncludeContributes,
 	IncludeDefaults,
 	IncludeHeadingShift,

@@ -21,6 +21,10 @@
 		"./browser": {
 			"import": "./dist/browser.js",
 			"types": "./src/browser.ts"
+		},
+		"./markdoc": {
+			"import": "./dist/markdoc/index.js",
+			"types": "./src/markdoc/index.ts"
 		}
 	},
 	"scripts": {
@@ -31,6 +35,7 @@
 		"test:watch": "vitest"
 	},
 	"dependencies": {
+		"@markdoc/markdoc": "^0.7.0",
 		"chokidar": "^4.0.0",
 		"github-slugger": "^2.0.0",
 		"glob": "^13.0.6",
@@ -58,6 +63,10 @@
 			"./browser": {
 				"types": "./dist/browser.d.ts",
 				"import": "./dist/browser.js"
+			},
+			"./markdoc": {
+				"types": "./dist/markdoc/index.d.ts",
+				"import": "./dist/markdoc/index.js"
 			}
 		}
 	}

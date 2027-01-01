@@ -178,6 +178,12 @@ export interface Anchor {
 	/** URL fragment including the leading "#", exactly as `LinkRef.anchor` writes it. */
 	slug: string;
 	/**
+	 * The anchor the heading's words give, when the heading has an ID and `slug`
+	 * is that instead. It still resolves, so that giving a section an ID breaks
+	 * no link to it.
+	 */
+	alias?: string;
+	/**
 	 * Text the slug was derived from: the heading as rendered, with inline
 	 * markup resolved, or the operation id / schema name.
 	 *
@@ -189,6 +195,15 @@ export interface Anchor {
 	line?: number;
 	/** Heading level, 1-6. Absent for anchors that are not headings. */
 	level?: number;
+}
+
+/** Something wrong inside one document, found while indexing it. */
+export interface DocumentProblem {
+	/** Id of the rule that reports it. */
+	rule: string;
+	message: string;
+	/** 1-based line in the source file. */
+	line: number;
 }
 
 export interface WeftNode {
@@ -223,6 +238,11 @@ export interface WeftNode {
 	 * document's include edges with the renderer's own matcher.
 	 */
 	blockLinks?: string[];
+	/**
+	 * What indexing found wrong in the document. Recorded here because the
+	 * checks read the graph, not the files. Absent when there is nothing.
+	 */
+	problems?: DocumentProblem[];
 	/**
 	 * Hash of the document's content, for telling two copies apart and for
 	 * noticing that a generated output no longer reflects its source.

@@ -1,7 +1,7 @@
 # Requirements
 
 What Weft must do and guarantee, one area per file, under a single `RQ-nnn` sequence numbered in the order the areas
-are listed here. A requirement is `agreed` when it is built and holds today, and `draft` when it is planned but not
+are listed here; later additions take the next free number. A requirement is `agreed` when it is built and holds today, and `draft` when it is planned but not
 built. Draft work is planned in this order: link authoring (RQ-088), the VS Code extension (RQ-098, RQ-099),
 annotations, reviewing mode and the decision log (RQ-060, RQ-089 to RQ-091), then staleness against code, coverage
 analysis and static export (RQ-044 to RQ-046, RQ-095 to RQ-097); the rest is unscheduled. Requirements cite the
@@ -10,7 +10,7 @@ analysis and static export (RQ-044 to RQ-046, RQ-095 to RQ-097); the rest is uns
 | Area | Summary | Requirements | Status |
 |------|---------|--------------|--------|
 | [Constraints](requirements/constraints.md) | Repository-native, standard links, a derived graph, static config, no timestamps, and what the first release leaves out. | RQ-001 to RQ-009 | 9 agreed |
-| [Graph](requirements/graph.md) | What one docs root indexes, how links and anchors become typed edges, and what the manifest records. | RQ-010 to RQ-023 | 14 agreed |
+| [Graph](requirements/graph.md) | What one docs root indexes, how links and anchors become typed edges, and what the manifest records. | RQ-010 to RQ-023, RQ-100 | 15 agreed |
 | [Graph sources](requirements/graph-sources.md) | Several projects and repositories, serving without a checkout, external builds, generated artifacts, and code. | RQ-024 to RQ-032 | 8 agreed, 1 draft |
 | [Validation](requirements/validation.md) | Reporting and gating on broken links, assertions, stale artifacts, copies and includes; planned staleness and coverage. | RQ-033 to RQ-047 | 11 agreed, 4 draft |
 | [Browser UI](requirements/browser-ui.md) | Layout, navigation, linked items, search and styling; planned presenting and reviewing modes. | RQ-048 to RQ-060 | 8 agreed, 5 draft |

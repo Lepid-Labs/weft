@@ -106,6 +106,20 @@ Status: agreed
 A Markdown document's frontmatter can set its title, description, theme, sharing image and version. The title
 defaults to the document's first `#` heading.
 
+## RQ-100 Section IDs
+
+Status: agreed
+
+A document can give a section an ID that does not depend on its heading, and links to the section use it.
+
+Acceptance criteria:
+
+- The document opts in with `format: markdoc` in its front matter; every other document is read as before.
+- A link by the heading's words still resolves after the section gets an ID.
+- An ID used twice in a document, or equal to another heading's anchor, is reported with the lines.
+
+Set by [decision 0028](../decisions/0028-markdoc-documents.md).
+
 ## RQ-022 Manifests record their provenance
 
 Status: agreed

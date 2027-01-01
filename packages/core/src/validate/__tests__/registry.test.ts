@@ -77,6 +77,7 @@ describe("defaultRegistry", () => {
 			"edge-target-missing",
 			"edge-anchor-missing",
 			"edge-source-anchor-missing",
+			"edge-anchor-by-words",
 			"edge-pending",
 			"edge-pending-resolved",
 			"assert-version-mismatch",
@@ -90,6 +91,8 @@ describe("defaultRegistry", () => {
 			"include-cycle",
 			"include-link-missing",
 			"entry-point-missing",
+			"markdoc-invalid",
+			"section-id-duplicate",
 		]);
 	});
 

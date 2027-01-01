@@ -1,5 +1,6 @@
 import { artifactValidator } from "./rules/artifacts.js";
 import { assertionValidator } from "./rules/assertions.js";
+import { documentValidator } from "./rules/documents.js";
 import { duplicateValidator } from "./rules/duplicates.js";
 import { edgeResolutionValidator } from "./rules/edge-resolution.js";
 import { entryPointValidator } from "./rules/entry-point.js";
@@ -72,5 +73,6 @@ export function defaultRegistry(): ValidatorRegistry {
 		.register(artifactValidator)
 		.register(duplicateValidator)
 		.register(includeValidator)
-		.register(entryPointValidator);
+		.register(entryPointValidator)
+		.register(documentValidator);
 }

@@ -1,4 +1,5 @@
 import { extractMarkdownAnchors } from "./anchors/markdown.js";
+import { asMarkdoc, isMarkdoc } from "./markdoc/format.js";
 import { decodePercent } from "./percent.js";
 import type {
 	IncludeContributes,
@@ -87,7 +88,7 @@ export function extractSection(content: string, anchor?: string): SectionRange |
 	}
 
 	const slug = anchor.startsWith("#") ? anchor : `#${anchor}`;
-	const start = headings.find((h) => h.slug === slug);
+	const start = headings.find((h) => h.slug === slug) ?? headings.find((h) => h.alias === slug);
 	if (!start || !start.line) return undefined;
 
 	const level = start.level as number;
@@ -97,7 +98,8 @@ export function extractSection(content: string, anchor?: string): SectionRange |
 
 	const lines = content.split(/\r?\n/);
 	const text = lines.slice(start.line - 1, next?.line ? next.line - 1 : undefined).join("\n");
-	return { text, baseLevel: level };
+	// The slice leaves the front matter behind, and with it what says how to read it.
+	return { text: isMarkdoc(content) ? asMarkdoc(text) : text, baseLevel: level };
 }
 
 /** A URL scheme: anything with one is not a path relative to a document. */
