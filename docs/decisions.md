@@ -34,3 +34,4 @@ section keeps one line per earlier decision.
 | [0025 Style Weft with lepid-design, consumed as-is](decisions/0025-lepid-design-styling.md) | Upstream themes by name, a three-layer token chain, and theme roots Weft owns. | accepted |
 | [0026 Compose documents by expanding include links at render time](decisions/0026-composed-documents-via-includes.md) | Block-level `includes` links expand inside the sanitized render chain. | accepted |
 | [0027 Let hosts contribute render passes rather than fork the renderer](decisions/0027-host-contributed-render-passes.md) | remark and rehype plugins thread through to the embed config, sanitized last. | accepted |
+| [0028 Let a document opt in to Markdoc](decisions/0028-markdoc-documents.md) | `format: markdoc` adds section IDs and typed tags to one document; the rest stay Markdown. | accepted |

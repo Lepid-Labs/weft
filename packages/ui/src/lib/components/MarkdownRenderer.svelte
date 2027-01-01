@@ -243,7 +243,7 @@ function handleClick(e: MouseEvent) {
 	 * hand-maintained copies of the same heading list is what let the hover rule
 	 * silently omit h5 and h6 while this one included them.
 	 */
-	.markdown-body :global(:is(h1, h2, h3, h4, h5, h6)) {
+	.markdown-body :global(:is(h1, h2, h3, h4, h5, h6, .weft-section-alias)) {
 		/* px, not rem: `.weft-scope` now sets font-size on the root, so `rem`
 		   means 14px here and 16px in an embed whose host has not. */
 		scroll-margin-top: 16px;

@@ -216,7 +216,7 @@ function handleKeydown(e: KeyboardEvent) {
 		block-size: 18px;
 	}
 	/* Anchors land below the sticky header, not under it. */
-	.weft-doc :global(:is(h1, h2, h3, h4, h5, h6)[id]) {
+	.weft-doc :global(:is(h1, h2, h3, h4, h5, h6, .weft-section-alias)[id]) {
 		scroll-margin-top: calc(var(--ld-shell-top, 0px) + 1rem);
 	}
 	.weft-doc {

@@ -16,6 +16,9 @@ export {
 	resolveHref,
 } from "./includes.js";
 export type { SectionRange } from "./includes.js";
+export { blankFrontmatter, isMarkdoc } from "./markdoc/format.js";
+export { markdocToHast } from "./markdoc/hast.js";
+export type { MarkdocLibrary } from "./markdoc/parse.js";
 export type {
 	Anchor,
 	Assertions,

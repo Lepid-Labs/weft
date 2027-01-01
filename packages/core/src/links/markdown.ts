@@ -1,8 +1,7 @@
 import { dirname, relative, resolve } from "node:path";
 import type { Link, List, ListItem, Root } from "mdast";
-import remarkParse from "remark-parse";
-import { unified } from "unified";
 import { visit } from "unist-util-visit";
+import { parseAsMarkdown } from "../anchors/markdown.js";
 import { type DocsRoot, nodeIdFor, rootForPath } from "../config.js";
 import { decodePercent } from "../percent.js";
 import type { RepoMap } from "../repos.js";
@@ -62,7 +61,7 @@ export function scanMarkdownLinks(
 	roots: DocsRoot[],
 	repos?: RepoMap
 ): MarkdownLinks {
-	const tree = unified().use(remarkParse).parse(content);
+	const tree = parseAsMarkdown(content);
 	const alone = linksStandingAlone(tree);
 	const links: MdLink[] = [];
 	const blockLinks: string[] = [];

@@ -15,11 +15,13 @@ import { type DocsRoot, isNamespaced, nodeIdFor, projectRefs, resolveDocsRoots }
 import { countLines, hashBytes, hashContent } from "./content.js";
 import { type LoadedContribution, applyContributions, loadContributions } from "./contributions.js";
 import { computeInputsHash } from "./freshness.js";
-import { parseFrontmatter } from "./frontmatter.js";
+import { type Frontmatter, parseFrontmatter } from "./frontmatter.js";
 import { lastCommitDates } from "./git.js";
 import { INCLUDES, applyIncludeDefaults } from "./includes.js";
 import { scanMarkdownLinks } from "./links/markdown.js";
 import { extractSidecarLinks } from "./links/sidecar.js";
+import { checkMarkdoc } from "./markdoc/check.js";
+import { isMarkdoc } from "./markdoc/format.js";
 import { resolvePublishedLinks } from "./published-links.js";
 import { resolveRepos } from "./repos.js";
 import type {
@@ -94,8 +96,11 @@ export async function buildRootGraph(
 		if (!docType) continue;
 
 		const raw = readFileSync(absPath, "utf-8");
-		const { data: frontmatter, body } =
-			docType === "markdown" ? parseFrontmatter(raw) : { data: {}, body: raw };
+		const markdoc = docType === "markdown" && isMarkdoc(raw);
+		const parsed = docType === "markdown" ? parseFrontmatter(raw) : { data: {}, body: raw };
+		const frontmatter: Frontmatter = parsed.data;
+		// A Markdoc document is read whole: its front matter is what says it is one.
+		const body = markdoc ? raw : parsed.body;
 
 		const anchors = extractAnchors(body, docType);
 		const title = frontmatter.title ?? extractTitle(body, docType) ?? file;
@@ -110,6 +115,8 @@ export async function buildRootGraph(
 		const links =
 			docType === "markdown" ? scanMarkdownLinks(body, absPath, roots, repoMap) : undefined;
 		if (links) edges.push(...links.edges);
+
+		const problems = markdoc ? checkMarkdoc(raw) : [];
 
 		nodes.push({
 			id: nodeIdFor(root, relative(docsDir, absPath)),
@@ -127,6 +134,7 @@ export async function buildRootGraph(
 			...(description ? { description } : {}),
 			...(frontmatter.ogImage ? { ogImage: frontmatter.ogImage } : {}),
 			...(links?.blockLinks.length ? { blockLinks: links.blockLinks } : {}),
+			...(problems.length ? { problems } : {}),
 		});
 	}
 

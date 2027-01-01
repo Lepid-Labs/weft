@@ -6,6 +6,13 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and ver
 
 ## [Unreleased]
 
+### Added
+
+- A document can opt in to [Markdoc](https://markdoc.dev) with `format: markdoc` in its front matter, and name its
+  sections (`## Refunds {% #refunds %}`) so that links survive a reworded heading. `weft check` reports invalid tags
+  (`markdoc-invalid`), an ID used twice (`section-id-duplicate`) and links that could use an ID
+  (`edge-anchor-by-words`).
+
 ## [0.4.0] - 2026-10-09
 
 ### Added

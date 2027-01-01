@@ -32,6 +32,12 @@ export const EDGE_PENDING_RESOLVED: Rule = {
 	defaultSeverity: "info",
 };
 
+export const EDGE_ANCHOR_BY_WORDS: Rule = {
+	id: "edge-anchor-by-words",
+	description: "An edge names a section by its heading's words although the section has an ID",
+	defaultSeverity: "info",
+};
+
 /** Levenshtein distance, iterative with two rows. */
 function distance(a: string, b: string): number {
 	if (a === b) return 0;
@@ -65,7 +71,11 @@ function closestAnchor(anchors: Anchor[], missing: string): Anchor | undefined {
 	let bestDistance = Number.POSITIVE_INFINITY;
 
 	for (const anchor of anchors) {
-		const d = distance(missing.toLowerCase(), anchor.slug.toLowerCase());
+		const d = Math.min(
+			...[anchor.slug, anchor.alias ?? anchor.slug].map((slug) =>
+				distance(missing.toLowerCase(), slug.toLowerCase())
+			)
+		);
 		if (d < bestDistance) {
 			bestDistance = d;
 			best = anchor;
@@ -76,7 +86,13 @@ function closestAnchor(anchors: Anchor[], missing: string): Anchor | undefined {
 }
 
 function hasAnchor(node: WeftNode, slug: string): boolean {
-	return node.anchors.some((anchor) => anchor.slug === slug);
+	return node.anchors.some((anchor) => anchor.slug === slug || anchor.alias === slug);
+}
+
+/** The section an anchor reaches only through its heading's words, though it has an ID. */
+function sectionNamedByWords(node: WeftNode, slug: string): Anchor | undefined {
+	if (node.anchors.some((anchor) => anchor.slug === slug)) return undefined;
+	return node.anchors.find((anchor) => anchor.alias === slug);
 }
 
 /**
@@ -91,6 +107,7 @@ export const edgeResolutionValidator: Validator = {
 		EDGE_TARGET_MISSING,
 		EDGE_ANCHOR_MISSING,
 		EDGE_SOURCE_ANCHOR_MISSING,
+		EDGE_ANCHOR_BY_WORDS,
 		EDGE_PENDING,
 		EDGE_PENDING_RESOLVED,
 	],
@@ -189,6 +206,17 @@ export const edgeResolutionValidator: Validator = {
 					},
 				});
 				continue;
+			}
+
+			const byWords = edge.to.anchor && sectionNamedByWords(target, edge.to.anchor);
+			if (byWords) {
+				findings.push({
+					rule: EDGE_ANCHOR_BY_WORDS.id,
+					message: `${edge.to.anchor} breaks when the heading "${byWords.text}" is reworded`,
+					target: { kind: "edge", edge },
+					hint: `Use the section's ID, ${byWords.slug}.`,
+					data: { target: edge.to.node, anchor: edge.to.anchor, suggestion: byWords.slug },
+				});
 			}
 
 			// Resolves, but is still carrying a pending marker — say so, or the

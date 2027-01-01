@@ -117,6 +117,53 @@ export function rehypeDropHeadingIds() {
 	};
 }
 
+/**
+ * Give a heading the ID its Markdoc document wrote on it, in place of the slug
+ * of its words, and record that slug in `aliases` by the ID.
+ *
+ * The ID arrives in the node's `data`, which only the Markdoc conversion sets:
+ * raw HTML becomes attributes, and those were dropped before the slugger ran.
+ * Its shape was checked there.
+ */
+export function rehypeSectionIds(aliases: Map<string, string>) {
+	return (tree: Root) => {
+		visit(tree, "element", (node: Element) => {
+			const id = (node.data as { sectionId?: string } | undefined)?.sectionId;
+			if (!id || !HEADINGS.has(node.tagName)) return;
+			const slug = node.properties.id;
+			node.properties.id = id;
+			if (typeof slug === "string" && slug !== id && !aliases.has(id)) aliases.set(id, slug);
+		});
+	};
+}
+
+/**
+ * Put each section's alias on the page, so that a link by the heading's words
+ * still lands on the section. An id already on the page keeps its holder.
+ */
+export function rehypeSectionAliases(aliases: Map<string, string>) {
+	return (tree: Root) => {
+		if (!aliases.size) return;
+		const taken = new Set<unknown>();
+		visit(tree, "element", (node: Element) => {
+			taken.add(node.properties?.id);
+		});
+
+		visit(tree, "element", (node: Element) => {
+			if (!HEADINGS.has(node.tagName)) return;
+			const alias = aliases.get(String(node.properties?.id));
+			if (!alias || taken.has(alias)) return;
+			taken.add(alias);
+			node.children.unshift({
+				type: "element",
+				tagName: "span",
+				properties: { id: alias, className: ["weft-section-alias"] },
+				children: [],
+			});
+		});
+	};
+}
+
 function classNames(node: Element): string[] {
 	const value: unknown = node.properties?.className;
 	if (Array.isArray(value)) return value.map(String);

@@ -16,6 +16,7 @@ export {
 	assertionValidator,
 } from "./rules/assertions.js";
 export {
+	EDGE_ANCHOR_BY_WORDS,
 	EDGE_ANCHOR_MISSING,
 	EDGE_PENDING,
 	EDGE_PENDING_RESOLVED,
@@ -23,6 +24,11 @@ export {
 	EDGE_TARGET_MISSING,
 	edgeResolutionValidator,
 } from "./rules/edge-resolution.js";
+export {
+	MARKDOC_INVALID_RULE,
+	SECTION_ID_DUPLICATE,
+	documentValidator,
+} from "./rules/documents.js";
 export { registryWantsHistory, validateManifest } from "./run.js";
 export type {
 	Diagnostic,

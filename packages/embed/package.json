@@ -28,7 +28,7 @@
 	"unpkg": "dist/weft.iife.js",
 	"jsdelivr": "dist/weft.iife.js",
 	"scripts": {
-		"build": "vite build && vite build --mode section && node scripts/check-scoping.mjs && node scripts/check-mermaid.mjs",
+		"build": "vite build && vite build --mode section && node scripts/check-scoping.mjs && node scripts/check-cdn.mjs",
 		"dev": "vite build --watch",
 		"typecheck": "tsc --noEmit",
 		"prepublishOnly": "pnpm run build"
